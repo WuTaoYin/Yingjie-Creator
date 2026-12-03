@@ -4,6 +4,8 @@
 
 Yingjie Creator is a standalone AIGC workbench for brand designers, cultural-product teams, exhibit designers, and short-form video producers. Use it to organize design briefs and references, compare generated concepts, or turn a story into an editable shot plan. Developers can connect their own providers and integrate the workbench with existing enterprise systems.
 
+**Project scope:** This repository provides only the basic workbench framework for further development and enterprise integration. It is not a complete, ready-to-use enterprise product. Before production use, adapt and validate the models, access controls, data isolation, job orchestration, deployment, and operations for your specific business.
+
 Source code is available for non-commercial use. Commercial use requires written permission from the author. [Project license](LICENSE) · [WuTaoYin](https://github.com/WuTaoYin)
 
 ## Workflows
