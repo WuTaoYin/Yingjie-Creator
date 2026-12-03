@@ -1,0 +1,63 @@
+.workflow-sample-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 10px 13px;
+  border: 1px solid rgba(226, 233, 229, .14);
+  border-radius: 8px;
+  background: rgba(215, 225, 217, .055);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+}
+.workflow-sample-banner-copy { display: grid; min-width: 0; gap: 3px; }
+.workflow-sample-banner-copy > strong { overflow: hidden; color: #e8e9e6; font-size: var(--type-aux); font-weight: 570; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-sample-banner-copy > p { overflow: hidden; margin: 0; color: #a4a6a2; font-size: var(--type-aux); line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-sample-kicker { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; color: #c8d2cb; font-size: var(--type-aux); }
+.workflow-sample-kicker > svg { color: #33e08f; }
+.workflow-sample-complete { color: #33e08f; }
+.workflow-sample-divider { color: #858984; }
+.workflow-sample-failed { color: #ff4052; }
+.workflow-sample-banner-meta { display: inline-flex; align-items: center; gap: 8px; color: #b6b8b4; font-size: var(--type-aux); white-space: nowrap; }
+.workflow-sample-banner-meta > i { width: 3px; height: 3px; border-radius: 50%; background: #858984; }
+.workflow-sample-origin-note {
+  margin: -1px 2px 0;
+  color: #92968f;
+  font-size: var(--type-aux);
+  line-height: 1.5;
+}
+.workflow-sample-record { min-width: 0; padding: 9px 11px; border: 1px solid #ffffff1c; border-radius: 8px; background: #ffffff05; color: #aaa; font-size: var(--type-aux); line-height: 1.65; }
+.workflow-sample-record > summary { cursor: pointer; color: #d0d3ce; }
+.workflow-sample-record p { margin: 7px 0 0; overflow-wrap: anywhere; }
+.workflow-sample-record label { display: grid; gap: 5px; margin-top: 9px; }
+.workflow-sample-record textarea { width: 100%; min-height: 100px; padding: 8px; border: 1px solid #ffffff22; border-radius: 6px; resize: vertical; color: #ddd; background: #00000018; font: inherit; line-height: 1.7; }
+@media (max-width: 600px) {
+  .workflow-sample-banner { grid-template-columns: minmax(0, 1fr) auto; gap: 9px; padding: 9px 10px; }
+  .workflow-sample-banner-meta { grid-column: 1; grid-row: 2; font-size: var(--type-aux); }
+  .workflow-sample-open { grid-column: 2; grid-row: 1 / span 2; padding: 0 9px; font-size: var(--type-aux); }
+}
+
+.video-workflow-simple[hidden] { display: none; }
+.video-sample-entries { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.video-sample-entries > span { color: var(--muted); font-size: var(--type-aux); }
+.video-swap-draft { justify-self: start; }
+.video-sample-archive > .video-simple-heading { flex-wrap: wrap; }
+.video-sample-stage { display: grid; gap: 12px; min-width: 0; }
+.video-sample-stage :is(h3, h4, p) { margin: 0; }
+.video-sample-stage h3 { font-size: var(--type-title); }
+.video-sample-stage h4 { font-size: var(--type-body); }
+.video-sample-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 13px; margin: 8px 0 0; }
+.video-sample-facts :is(dt, dd) { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.video-sample-facts dt { color: var(--muted); }
+.video-sample-fact { display: contents; }
+.video-sample-fact dd { white-space: pre-wrap; }
+.video-sample-provenance { color: var(--muted); font-size: var(--type-aux); }
+.video-sample-records { display: grid; gap: 8px; min-width: 0; }
+.video-sample-records ul { padding-inline-start: 1.25em; }
+.video-sample-stage .workflow-sample-record { corner-shape: superellipse(1.15); color: var(--text); }
+.video-sample-stage .workflow-sample-record :is(summary, textarea) { color: var(--text); }
+.video-sample-stage .workflow-sample-record textarea { background: transparent; }
+.video-sample-shot-preview > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.video-sample-shot-preview > svg { position: absolute; right: 9px; bottom: 9px; }

@@ -1,0 +1,413 @@
+/* Imported reference nodes inherit the workbench palette and liquid navigation. */
+.jm-root--reference {
+  --jm-wire: var(--accent);
+  --jm-glass: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.jm-root--reference .jm-project-name { width: clamp(132px, 19vw, 260px); }
+.jm-root--reference .jm-corner-right { right: 16px; }
+.jm-root--workflow.jm-root--reference { height: clamp(500px, 72dvh, 760px); }
+
+/* Match the card geometry to edgePathOf's node-center coordinates. */
+.jm-root--reference .jm-card,
+.jm-root--reference .jm-node:hover .jm-card,
+.jm-root--reference .jm-node.is-selected .jm-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.jm-root--reference .jm-node-head { height: 22px; margin-bottom: 15px; }
+.jm-root--reference .jm-node-name {
+  color: var(--text);
+  font-size: calc(var(--type-body) * var(--jm-title-scale, 1));
+}
+.jm-root--reference .jm-node:is(:hover, :focus-within, .is-selected) .jm-node-name { color: var(--text); }
+.jm-root--reference .jm-node-head > .jm-link-btn { opacity: 0; transition: opacity .16s; }
+.jm-root--reference .jm-node:is(:hover, :focus-within, .is-selected) .jm-node-head > .jm-link-btn { opacity: 1; }
+.jm-root--reference .jm-frame {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--jm-shadow);
+  transition: border-color .16s, box-shadow .16s;
+}
+.jm-root--reference .jm-overview-placeholder,
+.jm-root--reference .jm-overview-media {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  color: var(--subtle);
+  font-size: var(--type-aux);
+}
+.jm-root--reference .jm-overview-media { cursor: zoom-in; }
+.jm-root--reference .jm-overview-thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+.jm-root--reference .jm-overview-placeholder svg,
+.jm-root--reference .jm-overview-media svg { flex: 0 0 auto; }
+.jm-root--reference .jm-node.is-selected .jm-frame {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent), var(--jm-shadow);
+}
+.jm-root--reference .jm-node.is-linked:not(.is-selected) .jm-frame { border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
+.jm-root--reference .jm-media { object-fit: contain; }
+.jm-root--reference .jm-text-body { border-radius: inherit; }
+.jm-root--reference .jm-node :is(.jm-node-foot, .jm-media-tag, .jm-handle) { display: none; }
+.jm-root--reference .jm-node-error {
+  color: color-mix(in srgb, var(--danger) 65%, var(--text));
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+.jm-root--reference .jm-port {
+  top: calc(50% + 18.5px);
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  color: var(--muted);
+  background: var(--surface);
+  transition: opacity .16s, color .16s, border-color .16s, transform .16s;
+}
+.jm-root--reference .jm-port.is-left { left: -37px; }
+.jm-root--reference .jm-port.is-right { right: -37px; }
+.jm-root--reference .jm-node:is(:hover, :focus-within, .is-selected) .jm-port { opacity: 1; }
+.jm-root--reference .jm-node.is-selected .jm-port { border-color: var(--accent); }
+
+.jm-root--reference .jm-edges path {
+  stroke: var(--jm-wire);
+  stroke-width: 1.65;
+  stroke-opacity: .58;
+  vector-effect: non-scaling-stroke;
+  animation: none;
+  transition: stroke-opacity .18s;
+}
+.jm-root--reference .jm-edges path.is-related {
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.jm-root--reference .jm-edges path.is-flow {
+  stroke-opacity: .85;
+  stroke-dasharray: 7 5;
+  animation: jm-dash .9s linear infinite;
+}
+.jm-root--reference .jm-edge-plus { opacity: 0; pointer-events: none; }
+.jm-root--reference .jm-edge-plus:is(.is-related, :focus-visible) { opacity: 1; pointer-events: auto; }
+
+.jm-root--reference .jm-video-cover-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--accent);
+  box-shadow: var(--jm-shadow);
+  cursor: pointer;
+}
+.jm-root--reference .jm-video-cover-play svg { fill: currentColor; }
+.jm-root--reference .jm-video-cover-play:hover { background: var(--surface); }
+.jm-root--reference .jm-video-wrap.is-playing .jm-video-cover-play { display: none; }
+.jm-root--reference .jm-player-bar { opacity: 0; transition: opacity .18s; }
+.jm-root--reference :is(.jm-video-wrap:hover, .jm-video-wrap:focus-within, .jm-video-wrap.is-playing, .jm-node.is-selected) .jm-player-bar { opacity: 1; }
+
+/* Keep the selected-node tools at screen size outside the transformed world. */
+.jm-root--reference .jm-reference-tools {
+  position: absolute;
+  z-index: 16;
+  inset: 10px 12px auto;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.jm-root--reference .jm-reference-tools .jm-node-toolbar {
+  position: relative;
+  inset: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--jm-glass);
+  backdrop-filter: blur(20px) saturate(130%);
+  pointer-events: auto;
+}
+.jm-root--reference .jm-reference-tools .jm-group-btn { min-height: 30px; }
+.jm-root--reference .jm-reference-tools .jm-group-wrap:nth-last-of-type(-n + 2) .jm-group-menu { right: 0; left: auto; }
+
+.jm-root--reference .jm-reference-inspector {
+  position: absolute;
+  z-index: 14;
+  width: min(760px, calc(100% - 32px));
+  max-height: var(--jm-inspector-room, min(420px, calc(100dvh - 150px)));
+}
+.jm-root--reference .jm-reference-inspector .jm-prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: inherit;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  background: var(--surface);
+  box-shadow: var(--jm-shadow-lg);
+  animation: jm-pop-in .16s ease-out both;
+}
+.jm-root--reference .jm-reference-inspector .jm-prompt-card:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: var(--jm-shadow-lg);
+}
+.jm-root--reference .jm-reference-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.jm-root--reference .jm-reference-preset {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  cursor: pointer;
+}
+.jm-root--reference .jm-reference-preset:is(:hover, :focus-within) { border-color: var(--line-strong); color: var(--text); }
+.jm-root--reference .jm-reference-preset svg { flex: 0 0 auto; pointer-events: none; }
+.jm-root--reference .jm-reference-preset .jm-row-select-trigger {
+  display: inline-flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--type-aux);
+  box-shadow: none;
+  cursor: pointer;
+}
+.jm-root--reference .jm-reference-preset .jm-row-select-trigger:hover,
+.jm-root--reference .jm-reference-preset .jm-row-select-trigger[aria-expanded='true'] {
+  border: 0;
+  background: transparent;
+}
+.jm-root--reference .jm-reference-preset .jm-row-select-trigger > span { flex: 1 1 auto; }
+.jm-root--reference .jm-reference-inspector .jm-prompt-top { gap: 10px; margin: 0; }
+.jm-root--reference .jm-reference-inspector .jm-expand-btn { margin-left: auto; }
+.jm-root--reference .jm-reference-inspector .jm-square-btn {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--surface-raised);
+}
+.jm-root--reference .jm-reference-inspector .jm-ref-chips {
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.jm-root--reference .jm-reference-inspector .jm-ref-chip {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+}
+.jm-root--reference .jm-reference-inspector .jm-ref-pick {
+  position: relative;
+  width: 62px;
+  height: 51px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.jm-root--reference .jm-reference-inspector .jm-ref-pick img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.jm-root--reference .jm-reference-inspector .jm-ref-number {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 1px 3px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: var(--type-aux);
+  line-height: 15px;
+  text-align: center;
+}
+.jm-root--reference .jm-reference-inspector .jm-ref-chip > button:not(.jm-ref-pick) {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 3px;
+  opacity: 0;
+  background: var(--surface);
+  color: var(--muted);
+}
+.jm-root--reference .jm-reference-inspector .jm-ref-chip:is(:hover, :focus-within) > button:not(.jm-ref-pick) { opacity: 1; }
+.jm-root--reference .jm-reference-inspector .jm-ref-chip > button:not(.jm-ref-pick):hover { color: var(--danger); }
+.jm-root--reference .jm-reference-inspector textarea {
+  display: block;
+  flex: 1 1 auto;
+  height: clamp(76px, 22dvh, 220px);
+  min-height: 52px;
+  padding: 0 5px 0 0;
+  overflow-y: auto;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: 1.7;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+.jm-root--reference .jm-reference-inspector textarea::placeholder { color: var(--subtle); }
+.jm-root--reference .jm-reference-inspector.is-expanded textarea { height: clamp(104px, 39dvh, 330px); }
+.jm-root--reference .jm-mention-menu {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto 58px 16px;
+  display: grid;
+  gap: 2px;
+  width: min(260px, calc(100% - 32px));
+  max-height: min(180px, 25dvh);
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--jm-shadow-lg);
+}
+.jm-root--reference .jm-mention-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--type-aux);
+  text-align: left;
+  cursor: pointer;
+}
+.jm-root--reference .jm-mention-menu button:is(:hover, :focus-visible) { background: var(--jm-active); }
+.jm-root--reference .jm-mention-menu button span {
+  width: 18px;
+  flex: 0 0 18px;
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--accent);
+  text-align: center;
+}
+.jm-root--reference .jm-reference-inspector .jm-prompt-row { flex-shrink: 0; gap: 6px; margin: 0; }
+.jm-root--reference .jm-reference-mode {
+  color: var(--muted);
+  font-size: var(--type-aux);
+  white-space: nowrap;
+}
+.jm-root--reference .jm-reference-inspector .jm-row-select {
+  max-width: 100%;
+  min-height: 31px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.jm-root--reference .jm-reference-inspector .jm-send {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--surface);
+}
+.jm-root--reference .jm-reference-inspector .jm-motion-pop { width: min(260px, 100%); }
+
+@supports (corner-shape: squircle) {
+  .jm-root--reference :is(.jm-frame, .jm-text-body, .jm-reference-tools .jm-node-toolbar, .jm-reference-inspector .jm-prompt-card, .jm-ref-pick) { corner-shape: squircle; }
+}
+
+@media (max-width: 760px) {
+  .jm-root--workflow.jm-root--reference { height: clamp(440px, 63dvh, 640px); }
+  .jm-root--reference .jm-topbar { gap: 6px; padding-inline: 8px; }
+  .jm-root--reference .jm-topbar-left, .jm-root--reference .jm-topbar-right { gap: 4px; }
+  .jm-root--reference .jm-topbar :is(.jm-top-select, .jm-credit, .jm-avatar, .jm-top-btn.is-disabled) { display: none; }
+  .jm-root--reference .jm-topbar-left > svg { display: none; }
+  .jm-root--reference .jm-project-name { flex: 0 1 auto; min-width: 0; width: clamp(78px, 25vw, 132px); padding-inline: 4px; }
+  .jm-root--reference .jm-tabs button, .jm-root--reference .jm-top-btn { padding-inline: 7px; white-space: nowrap; }
+  .jm-root--reference :is(.jm-assets, .jm-history) {
+    position: absolute;
+    z-index: 7;
+    inset: 0 auto 0 56px;
+    width: min(260px, calc(100% - 56px));
+    min-width: 0;
+  }
+  .jm-root--reference .jm-reference-tools .jm-node-toolbar { justify-content: center; gap: 1px; padding: 4px; }
+  .jm-root--reference .jm-reference-tools .jm-group-btn { gap: 3px; min-height: 27px; padding: 3px 5px; font-size: var(--type-aux); }
+  .jm-root--reference .jm-reference-tools .jm-group-btn svg { width: 11px; height: 11px; }
+  .jm-root--reference .jm-reference-inspector { width: min(760px, calc(100% - 16px)); }
+  .jm-root--reference .jm-reference-inspector .jm-prompt-card { gap: 7px; padding: 10px; }
+  .jm-root--reference .jm-reference-presets { gap: 5px; }
+  .jm-root--reference .jm-reference-preset { flex: 1 1 calc(50% - 5px); min-height: 33px; }
+  .jm-root--reference .jm-reference-preset .jm-row-select-trigger { font-size: var(--type-aux); }
+  .jm-root--reference .jm-reference-inspector .jm-ref-pick { width: 48px; height: 42px; }
+  .jm-root--reference .jm-reference-inspector textarea { font-size: var(--type-body); }
+}
+
+@media (max-width: 560px) {
+  .jm-root--reference .jm-view-cluster { left: 67px !important; gap: 4px; }
+  .jm-root--reference .jm-cluster { max-width: calc(100vw - 105px); gap: 1px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+  .jm-root--reference .jm-cluster button { flex: 0 0 23px; width: 23px; height: 24px; }
+  .jm-root--reference .jm-cluster span { min-width: 34px; }
+  .jm-root--reference .jm-node-bar { padding: 4px; }
+  .jm-root--reference:not(.jm-root--workflow) .jm-node-bar { left: calc(50% + 28px) !important; bottom: 58px; }
+  .jm-root--workflow.jm-root--reference .jm-node-bar { left: 67px; }
+  .jm-root--reference .jm-node-bar button { width: 29px; height: 29px; }
+  .jm-root--reference .jm-pop { width: min(320px, calc(100vw - 78px)); }
+  .jm-root--reference .jm-agent-btn:disabled { display: none; }
+}
+
+@media (max-height: 620px) {
+  .jm-root--reference .jm-reference-inspector .jm-prompt-card { gap: 7px; padding: 10px 12px; }
+  .jm-root--reference .jm-reference-inspector .jm-ref-pick { height: 43px; }
+  .jm-root--reference .jm-reference-inspector .jm-square-btn { height: 39px; }
+  .jm-root--reference .jm-reference-inspector textarea { height: clamp(58px, 17dvh, 104px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-root--reference .jm-reference-inspector .jm-prompt-card,
+  .jm-root--reference .jm-edges path.is-flow,
+  .jm-root--reference .jm-reference-tools .jm-node-toolbar { animation: none; }
+  .jm-root--reference :is(.jm-edges path, .jm-port, .jm-player-bar, .jm-frame) { transition: none; }
+}

@@ -1,0 +1,69 @@
+/* 球形加载动画及深色主题样式。 */
+.sphere-loader-overlay {
+  --loader-size: min(180px, 54vw, 36dvh);
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; height: 100%; margin: 0; padding: 24px; border: 0; border-radius: 0;
+  background: rgba(255, 255, 255, .97);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  cursor: wait; isolation: isolate; overscroll-behavior: contain;
+  animation: sphere-loader-reveal 260ms ease-out both;
+}
+.sphere-loader-orbit {
+  width: var(--loader-size); height: var(--loader-size);
+  position: relative; display: grid; place-items: center; flex: none;
+  border-radius: 50%; background: transparent;
+  font: 300 var(--type-body)/1.2 var(--font-interface, sans-serif);
+  user-select: none; -webkit-user-select: none;
+  animation: sphere-loader-enter 300ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.sphere-loader-ring {
+  display: block; position: absolute; inset: 0; border-radius: 50%;
+  /* 浅色渐变原来白叠白（#fff→#e4e4e7 + 白色高光），2s 旋转肉眼几乎看不出，表现为“球不会动”。
+     这里加深体色与明暗差，让高光扫过时有明确亮暗交替。 */
+  background:
+    radial-gradient(circle at 66% 26%, #ffffff 0 9%, rgba(255, 255, 255, .74) 21%, rgba(255, 255, 255, 0) 44%),
+    radial-gradient(circle at 30% 76%, rgba(24, 24, 27, .16), rgba(120, 120, 132, .19) 30%, rgba(212, 212, 216, .06) 62%, transparent 74%),
+    linear-gradient(150deg, #fbfbfd 0%, #e7e7ee 48%, #d3d3dc 100%);
+  box-shadow: inset 0 0 0 1px rgba(63, 63, 70, .12), inset -14px -18px 34px rgba(63, 63, 70, .18), inset 10px 12px 26px rgba(255, 255, 255, .85), 0 18px 44px rgba(24, 24, 27, .12);
+  animation: sphere-loader-orbit-light 2s linear infinite;
+}
+.sphere-loader-word {
+  position: relative; z-index: 1; display: flex; justify-content: center; align-items: center;
+  color: #09090b; font: 300 var(--type-title)/1.2 var(--font-interface, sans-serif); letter-spacing: 0;
+}
+.sphere-loader-word span { display: inline-block; opacity: .96; }
+.sphere-loader-overlay > p {
+  position: static; max-width: min(420px, calc(100vw - 48px));
+  margin: 32px 0 0; color: #52525b; font-size: var(--type-aux); font-weight: 400; line-height: 1.7;
+  text-align: center; letter-spacing: .04em; overflow-wrap: anywhere;
+}
+@keyframes sphere-loader-orbit-light {
+  0% { transform: rotate(90deg); box-shadow: inset 0 0 0 1px rgba(63, 63, 70, .12), inset -14px -18px 34px rgba(63, 63, 70, .18), inset 10px 12px 26px rgba(255, 255, 255, .85), 0 18px 44px rgba(24, 24, 27, .12); }
+  50% { transform: rotate(270deg); box-shadow: inset 0 0 0 1px rgba(63, 63, 70, .10), inset -10px -14px 30px rgba(63, 63, 70, .14), inset 12px 14px 28px rgba(255, 255, 255, .92), 0 14px 36px rgba(24, 24, 27, .09); }
+  100% { transform: rotate(450deg); box-shadow: inset 0 0 0 1px rgba(63, 63, 70, .12), inset -14px -18px 34px rgba(63, 63, 70, .18), inset 10px 12px 26px rgba(255, 255, 255, .85), 0 18px 44px rgba(24, 24, 27, .12); }
+}
+@keyframes sphere-loader-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sphere-loader-enter { from { opacity: 0; transform: scale(.84); } to { opacity: 1; transform: scale(1); } }
+
+html[data-ui-theme="dark"] .sphere-loader-overlay { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-ui-theme="dark"] .sphere-loader-ring {
+  background: transparent;
+  box-shadow: inset 0 10px 20px #f5f8ff, inset 0 20px 30px #c8d8ee, inset 0 60px 60px #62748f;
+  animation-name: sphere-loader-orbit-dark;
+}
+html[data-ui-theme="dark"] .sphere-loader-word { color: #fff; }
+html[data-ui-theme="dark"] .sphere-loader-word span { opacity: .4; animation: sphere-loader-letter 2s ease-in-out infinite; animation-delay: calc(var(--letter-index) * 100ms); }
+html[data-ui-theme="dark"] .sphere-loader-overlay > p { color: #aeb5c0; }
+@keyframes sphere-loader-orbit-dark {
+  0% { transform: rotate(90deg); box-shadow: inset 0 10px 20px #f5f8ff, inset 0 20px 30px #c8d8ee, inset 0 60px 60px #62748f; }
+  50% { transform: rotate(270deg); box-shadow: inset 0 10px 20px #fff, inset 0 20px 10px #dce8f8, inset 0 40px 60px #536783; }
+  100% { transform: rotate(450deg); box-shadow: inset 0 10px 20px #f5f8ff, inset 0 20px 30px #c8d8ee, inset 0 60px 60px #62748f; }
+}
+@keyframes sphere-loader-letter { 0%, 100% { opacity: .4; transform: translateY(0); } 20% { opacity: 1; transform: scale(1.15); } 40% { opacity: .7; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  /* 原写法把球体 animation 直接关掉，系统一旦“减少动效”球就彻底静止，会被当成卡死。
+     这里保留 6s/圈的慢速自转作为“仍在进行”的功能性指示，仍去掉入场缩放与遮罩淡入。 */
+  .sphere-loader-overlay, .sphere-loader-orbit, .sphere-loader-word span { animation: none !important; }
+  .sphere-loader-ring { animation: sphere-loader-orbit-light 6s linear infinite !important; }
+}

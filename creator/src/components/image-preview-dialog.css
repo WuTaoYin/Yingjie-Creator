@@ -1,0 +1,40 @@
+.image-preview-dialog {
+  width: min(820px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 16px);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+}
+.image-preview-dialog::backdrop { background: #0008; }
+.image-preview-dialog-content {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+.image-preview-dialog-content > header,
+.image-preview-dialog-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.image-preview-dialog-content h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-body);
+}
+.image-preview-dialog-content > img {
+  display: block;
+  width: 100%;
+  max-height: min(72dvh, calc(100dvh - 140px));
+  object-fit: contain;
+}
+.image-preview-dialog .icon-button { flex: none; }
+.image-preview-dialog-controls {
+  justify-content: center;
+  color: var(--muted);
+  font-size: var(--type-aux);
+}

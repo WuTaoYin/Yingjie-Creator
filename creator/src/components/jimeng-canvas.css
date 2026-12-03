@@ -1,0 +1,606 @@
+/* 即梦画布 1:1 复刻 v5：结构/动效对照即梦官方与开源 infinite-canvas，**配色完全继承本软件 tokens**
+   （暖纸白 --bg #f4f4f1 / 面 --surface / 主色 --accent 深绿），不再自设调色板（甲方口径"按我的软件色调做"）。
+   仅派生少量局部别名（card/active/strong-line/shadow），全部由 app tokens 计算；字号一律 var(--type-*)。 */
+.jm-root {
+  --jm-card: var(--surface);
+  --jm-active: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --line-strong: color-mix(in srgb, var(--line) 55%, var(--muted));
+  --jm-shadow: var(--shadow-card, 0 2px 5px rgba(30, 29, 25, .045));
+  --jm-shadow-lg: var(--shadow-popover, 0 14px 36px rgba(30, 29, 25, .16));
+  position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+}
+
+.main-scroll.jm-scroll {
+  padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.jm-root--embedded:not(.jm-root--workflow) {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.jm-root--workflow {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  height: clamp(490px, 68dvh, 700px);
+  min-width: 0;
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--line));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 82%, var(--surface));
+  box-shadow: 0 12px 36px -26px color-mix(in srgb, var(--accent) 44%, transparent);
+}
+
+.app-shell > .workspace:has(.jm-root--fullscreen) { z-index: 80; }
+.main-scroll:has(.jm-root--fullscreen) { z-index: 2; overflow: hidden; }
+.creation-page > .video-workflow:has(.jm-root--fullscreen) { z-index: 130; }
+.jm-root.jm-root--workflow.jm-root--fullscreen {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@supports (corner-shape: squircle) {
+  .jm-root--workflow, .jm-root .jm-card, .jm-root .jm-frame, .jm-root .jm-prompt-card { corner-shape: squircle; }
+}
+
+.jm-root--workflow .jm-topbar { height: 46px; }
+.jm-root--workflow .jm-topbar-right { margin-left: auto; }
+.jm-workflow-stage { color: var(--text); font-size: var(--type-body); font-weight: 650; }
+.jm-workflow-summary { color: var(--muted); font-size: var(--type-aux); white-space: nowrap; }
+.jm-image-preview { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.jm-root--workflow .jm-body { background-image: none; }
+.jm-root--workflow .jm-viewport {
+  background-image: radial-gradient(color-mix(in srgb, var(--accent) 27%, var(--line)) .85px, transparent .85px);
+  background-size: 22px 22px;
+  background-attachment: local;
+}
+.jm-root--workflow .jm-rail { border-right: 1px solid var(--line); }
+.jm-root--workflow .jm-rail .ui-nav-glass { inset: 8px 4px auto; height: 205px; }
+.jm-root--workflow :is(.jm-assets, .jm-history) { flex-basis: min(270px, 45%); width: min(270px, 45%); min-width: 0; }
+.jm-root--workflow .jm-node-bar { left: 75px; top: 14px; bottom: auto; transform: none; }
+.jm-root--workflow .jm-node-bar > button:nth-child(3),
+.jm-root--workflow .jm-node-bar > button:nth-child(4) { display: none; }
+.jm-root--workflow .jm-view-cluster .jm-help-circle { display: none; }
+.jm-root--workflow .jm-view-cluster .jm-cluster > button:first-child { display: none; }
+.jm-root--workflow .jm-corner-right { bottom: 67px; }
+.jm-root--workflow .jm-node.is-selected { z-index: 4; }
+.jm-node-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.jm-node-name > svg { flex-shrink: 0; color: var(--accent); }
+.jm-node-name[data-jm-drag-handle] { cursor: grab; touch-action: none; }
+.jm-node-name[data-jm-drag-handle]:active { cursor: grabbing; }
+.jm-root--workflow .jm-node-name { font-size: var(--type-body); }
+.jm-root--workflow .jm-media { object-fit: contain; }
+.jm-root--workflow .jm-card { border-radius: 16px; }
+.jm-workflow-placeholder, .jm-workflow-text {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 19px;
+  color: var(--text);
+  font-size: var(--type-body);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.jm-workflow-text { overflow: auto; }
+.jm-workflow-expanded-text { overflow: auto; padding: 16px; max-height: 46vh; white-space: pre-wrap; }
+.jm-workflow-placeholder { display: grid; align-content: center; justify-items: center; gap: 10px; color: var(--muted); }
+.jm-workflow-placeholder > svg { color: var(--accent); opacity: .68; }
+.jm-workflow-actions, .jm-workflow-status {
+  position: absolute;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 14%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  box-shadow: inset 0 1px 1px #fff8, var(--jm-shadow);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+.jm-workflow-actions { right: 14px; bottom: 12px; max-width: calc(100% - 72px); overflow-x: auto; }
+.jm-workflow-status {
+  top: 13px;
+  right: 14px;
+  padding: 8px 13px;
+  color: var(--accent);
+  font-size: var(--type-aux);
+  line-height: 1.4;
+}
+.jm-workflow-status > .jm-spinner { width: 14px; height: 14px; border-color: var(--line); border-top-color: var(--accent); }
+.jm-workflow-node-actions { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 8px; }
+.jm-root .jm-workflow-primary, .jm-root .jm-workflow-secondary {
+  min-height: 32px;
+  flex: none;
+  padding: 5px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--type-aux);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.jm-root .jm-workflow-primary { color: var(--surface); background: var(--accent); }
+.jm-root .jm-workflow-secondary:hover { background: var(--jm-active); }
+.jm-root .jm-workflow-primary:hover { filter: brightness(1.12); }
+.jm-root :is(.jm-workflow-primary, .jm-workflow-secondary):disabled { opacity: .5; cursor: default; }
+.jm-workflow-node-actions .jm-workflow-secondary { border-color: var(--line); background: var(--surface); }
+.jm-root--workflow .jm-workflow-prompt {
+  position: absolute;
+  z-index: 9;
+  top: 13px;
+  right: 14px;
+  width: min(332px, calc(100% - 80px));
+  margin-top: 0;
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--jm-shadow-lg);
+  backdrop-filter: blur(16px);
+}
+.jm-workflow-prompt label { color: var(--text); font-size: var(--type-aux); font-weight: 650; }
+.jm-workflow-prompt textarea { display: block; min-height: 96px; margin-top: 7px; padding: 0; resize: vertical; }
+.jm-workflow-prompt-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.jm-workflow-prompt-tools > .jm-link-btn { margin-left: auto; }
+.jm-root .jm-settings-panel {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(560px, calc(100% - 56px));
+  margin: 0;
+  padding: 0 14px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: var(--jm-shadow-lg);
+}
+.jm-root .jm-settings-panel[hidden] { display: none; }
+.jm-settings-panel > .jm-assets-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  justify-content: space-between;
+  padding-inline: 1px;
+  background: var(--surface);
+}
+.jm-root button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jm-root button:disabled { cursor: default; }
+
+@media (max-width: 750px) {
+  .jm-root--workflow .jm-view-cluster { bottom: 62px; }
+  .jm-root--workflow .jm-corner-right { bottom: 110px; }
+  .jm-root--workflow .jm-assets { position: absolute; z-index: 8; left: 56px; top: 0; bottom: 0; width: min(250px, calc(100% - 56px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-root :is(.jm-node, .jm-node-toolbar, .jm-edges path, .jm-busy::after) { animation: none; }
+  .jm-root .jm-world.is-glide { transition: none; }
+}
+
+/* 顶栏 */
+.jm-topbar { position: relative; z-index: 9; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.jm-topbar:has(.jm-search-pop) { z-index: 20; }
+.jm-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--accent); }
+.jm-project-name { width: 230px; padding: 6px 9px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text); font-size: var(--type-body); font-weight: 600; }
+.jm-project-name:hover, .jm-project-name:focus { border-color: var(--line); background: var(--surface-soft); outline: none; }
+.jm-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--surface-soft); }
+.jm-tabs button { display: flex; align-items: center; gap: 5px; padding: 5px 13px; border: none; border-radius: 7px; background: transparent; color: var(--muted); font-size: var(--type-aux); cursor: pointer; transition: background .15s, color .15s; }
+.jm-tabs button.is-on { background: var(--surface); color: var(--text); box-shadow: var(--jm-shadow); }
+.jm-topbar-right { display: flex; align-items: center; gap: 8px; }
+.jm-top-btn { display: flex; align-items: center; gap: 5px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: var(--type-aux); cursor: pointer; transition: border-color .15s; }
+.jm-top-btn:hover { border-color: var(--line-strong); }
+.jm-top-btn.is-on { border-color: var(--accent); color: var(--accent); background: var(--jm-active); }
+.jm-top-btn.jm-fullscreen-toggle {
+  flex: none;
+  justify-content: center;
+  min-height: 30px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--surface) 82%, var(--bg));
+}
+.jm-top-btn.jm-fullscreen-toggle svg { flex: none; }
+@media (max-width: 580px) {
+  .jm-root--workflow .jm-workflow-summary { display: none; }
+  .jm-root--workflow .jm-topbar { gap: 4px; padding-inline: 6px; }
+  .jm-root--workflow .jm-topbar-left { flex: 0 0 auto; gap: 4px; }
+  .jm-root--workflow .jm-topbar-right {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jm-root--workflow .jm-topbar-right::-webkit-scrollbar { display: none; }
+  .jm-root--workflow .jm-topbar-right > .jm-top-btn { flex: 0 0 auto; padding-inline: 6px; }
+  .jm-root--workflow .jm-workflow-example-toggle > span { display: none; }
+  .jm-top-btn.jm-fullscreen-toggle { min-width: 30px; }
+  .jm-fullscreen-toggle > span { display: none; }
+}
+.jm-top-select { padding: 6px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: var(--type-aux); }
+.jm-credit { padding: 5px 11px; border-radius: 8px; background: var(--surface-soft); color: var(--subtle); font-size: var(--type-aux); white-space: nowrap; }
+.jm-credit.is-on { color: var(--accent); background: var(--jm-active); }
+.jm-avatar { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: var(--type-aux); }
+.jm-search-pop { position: absolute; z-index: 12; top: 56px; right: 16px; display: flex; flex-direction: column; gap: 4px; width: 300px; max-height: 320px; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--jm-shadow-lg); animation: jm-pop-in .16s ease-out both; }
+.jm-search-pop input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); color: var(--text); font-size: var(--type-aux); }
+.jm-search-pop button { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: none; border-radius: 7px; background: transparent; color: var(--text); font-size: var(--type-aux); text-align: left; cursor: pointer; }
+.jm-search-pop button:hover { background: var(--surface-soft); }
+.jm-search-pop button small { margin-left: auto; color: var(--subtle); }
+.jm-search-pop p { margin: 4px; color: var(--subtle); font-size: var(--type-aux); }
+
+/* 主体 */
+.jm-body { position: relative; display: flex; flex: 1 1 auto; min-height: 0; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 24px 24px; background-attachment: fixed; }
+.jm-rail { display: flex; flex: 0 0 56px; flex-direction: column; align-items: center; background: transparent; }
+/* 小导航＝主导航同款液态玻璃：共享 liquid-nav.js 渲染器（垂直分支），未选中为玻璃药丸、选中由水滴透镜接管 */
+.jm-rail.ui-primary-nav { width: 56px; height: auto; min-width: 0; }
+.jm-rail-track { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; }
+.jm-rail .ui-nav-link { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 1px solid rgba(255, 255, 255, .65); border-radius: 999px; background: rgba(255, 255, 255, .5); color: var(--muted); cursor: pointer; -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); box-shadow: inset 0 1px #ffffff, 0 4px 12px rgba(30, 29, 25, .08); transition: color .16s, background .16s; }
+.jm-rail .ui-nav-link:hover { background: rgba(255, 255, 255, .72); color: var(--text); }
+.jm-rail .ui-nav-link[aria-current='page'] { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--accent); }
+.jm-rail .ui-nav-link:disabled { opacity: 0.4; cursor: not-allowed; }
+.jm-rail .ui-liquid-water { z-index: 1; }
+
+.jm-assets, .jm-history { display: flex; flex: 0 0 300px; width: 300px; min-width: 300px; max-width: 300px; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--surface); }
+.jm-history { position: absolute; z-index: 8; top: 0; bottom: 0; left: 56px; box-shadow: var(--jm-shadow-lg); }
+.jm-assets-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 8px; }
+.jm-assets-head strong { font-size: var(--type-body); }
+.jm-assets-views { display: flex; gap: 2px; margin-left: auto; padding: 2px; border-radius: 7px; background: var(--surface-soft); }
+.jm-assets-views button { display: flex; padding: 4px 7px; border: none; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; }
+.jm-assets-views button.is-on { background: var(--surface); color: var(--accent); box-shadow: var(--jm-shadow); }
+.jm-assets-count { padding: 2px 9px; border-radius: 6px; background: var(--surface-soft); color: var(--subtle); font-size: var(--type-aux); }
+.jm-assets-search { margin: 0 14px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); color: var(--text); font-size: var(--type-aux); }
+.jm-chips { display: flex; gap: 6px; padding: 0 14px 10px; }
+.jm-chips button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: var(--type-aux); cursor: pointer; transition: border-color .15s, color .15s; }
+.jm-chips button.is-on { border-color: var(--accent); background: var(--jm-active); color: var(--accent); }
+/* 液态玻璃胶囊组：未选中白透药丸，选中由水滴胶囊接管（主导航同配方） */
+.jm-chips.explore-tabs { gap: 6px; padding: 4px 14px 10px; --ui-nav-idle-rgb: 18, 18, 18; --ui-nav-idle-strength: .9; --ui-idle-edge-strength: .9; }
+.jm-chips.explore-tabs[data-selection-state='completed'] { --ui-selection-color: rgb(20, 83, 45); --ui-selection-rgb: 20, 83, 45; }
+.jm-chips.explore-tabs > button { min-height: 30px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--jm-shadow); color: var(--muted); font-size: var(--type-aux); cursor: pointer; transition: color .16s; }
+.jm-chips.explore-tabs > button:hover { color: var(--text); }
+.jm-chips.explore-tabs > button[aria-pressed='true'] { background: transparent; border-color: transparent; box-shadow: none; color: var(--accent); }
+.jm-chips .ui-nav-drop { border-radius: 999px; }
+.jm-assets-list { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; overflow: auto; padding: 0 8px 8px; }
+.jm-assets-list button { display: flex; align-items: center; gap: 9px; padding: 6px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: var(--type-aux); text-align: left; cursor: pointer; }
+.jm-assets-list button:hover { background: var(--surface-soft); }
+.jm-assets-list img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+.jm-assets-list span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jm-assets-list small { color: var(--subtle); }
+.jm-assets-grid { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; overflow: auto; padding: 0 14px 10px; }
+.jm-asset-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: var(--type-aux); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.jm-asset-card:hover { border-color: var(--accent); background: var(--surface); }
+.jm-asset-card img { width: 100%; min-width: 0; aspect-ratio: 3 / 4; border-radius: 7px; object-fit: cover; }
+.jm-asset-card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jm-asset-video { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 3 / 4; border-radius: 7px; background: var(--surface-raised); color: var(--muted); }
+.jm-asset-icon { display: flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 6px; background: var(--surface-soft); color: var(--muted); }
+.jm-assets-empty { margin: 10px; color: var(--subtle); font-size: var(--type-aux); }
+.jm-assets-collapse { display: flex; align-items: center; gap: 6px; margin: 8px 14px 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: var(--type-aux); cursor: pointer; }
+.jm-assets-collapse:hover { background: var(--surface-soft); }
+.jm-link-btn { display: flex; align-items: center; justify-content: center; padding: 4px; border: none; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.jm-link-btn:hover { background: var(--surface-soft); color: var(--text); }
+
+/* 中央点阵画布 + 平滑缩放 */
+.jm-viewport { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; cursor: default; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 24px 24px; background-attachment: fixed; }
+.jm-viewport.is-hand { cursor: grab; }
+.jm-viewport.is-hand:active { cursor: grabbing; }
+.jm-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.jm-world.is-glide { transition: transform .18s ease-out; }
+.jm-edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.jm-edges path { fill: none; stroke: var(--accent); stroke-opacity: 0.45; stroke-width: 1.5; animation: jm-edge-in .5s ease-out both; }
+.jm-edges path.is-flow { stroke-opacity: 1; stroke-dasharray: 7 5; animation: jm-dash .9s linear infinite; }
+.jm-edges path.jm-edge-preview { stroke-opacity: .82; stroke-dasharray: 5 5; animation: jm-dash .9s linear infinite; }
+@keyframes jm-edge-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jm-dash { to { stroke-dashoffset: -12; } }
+.jm-edge-plus { position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; transform: translate(-50%, -50%); border: 1px solid var(--accent); border-radius: 50%; background: var(--surface); color: var(--accent); font-size: var(--type-aux); cursor: pointer; box-shadow: var(--jm-shadow); transition: background .15s; }
+.jm-edge-plus:hover { background: var(--jm-active); }
+
+/* 节点外卡 + 入场/悬停动效 */
+.jm-node { position: absolute; display: flex; flex-direction: column; cursor: grab; animation: jm-node-in .4s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes jm-node-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.jm-card { position: relative; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--jm-card); box-shadow: var(--jm-shadow); transition: border-color .18s, box-shadow .18s; }
+.jm-node:hover .jm-card { border-color: var(--line-strong); box-shadow: var(--jm-shadow-lg); }
+.jm-node.is-selected .jm-card { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), var(--jm-shadow-lg); }
+.jm-handle { position: absolute; z-index: 4; width: 9px; height: 9px; border: 1.5px solid var(--accent); border-radius: 50%; background: var(--surface); box-shadow: var(--jm-shadow); }
+.jm-handle.is-tl { top: -5px; left: -5px; }
+.jm-handle.is-tr { top: -5px; right: -5px; }
+.jm-handle.is-bl { bottom: -5px; left: -5px; }
+.jm-handle.is-br { bottom: -5px; right: -5px; }
+.jm-node-head { display: flex; align-items: center; justify-content: space-between; height: 22px; margin-bottom: 8px; color: var(--subtle); font-size: var(--type-aux); }
+.jm-node-head span { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jm-frame { position: relative; overflow: hidden; border-radius: 8px; background: var(--surface-raised); }
+.jm-port { position: absolute; z-index: 5; top: 50%; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; transform: translateY(-50%); border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: var(--type-aux); cursor: pointer; box-shadow: var(--jm-shadow); transition: transform .15s, border-color .15s, color .15s; }
+.jm-port { touch-action: none; user-select: none; }
+.jm-port:hover { transform: translateY(-50%) scale(1.12); border-color: var(--accent); color: var(--accent); }
+.jm-port.is-left { left: -11px; }
+.jm-port.is-right { right: -11px; }
+.jm-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+.jm-video-wrap { position: relative; width: 100%; height: 100%; }
+.jm-video-preview-btn { position: absolute; z-index: 2; top: 9px; right: 9px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid #ffffff52; border-radius: 9px; background: #1717178c; color: #fff; backdrop-filter: blur(12px); cursor: zoom-in; }
+.jm-video-preview-btn:hover { background: #171717c4; }
+.jm-player-bar { position: absolute; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); color: #fff; }
+.jm-player-bar button { display: flex; align-items: center; justify-content: center; padding: 3px; border: none; border-radius: 5px; background: transparent; color: #fff; cursor: pointer; }
+.jm-player-bar button:hover { background: rgba(255, 255, 255, .2); }
+.jm-player-bar span { font-size: var(--type-aux); }
+.jm-media-tag { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, .62); color: #fff; font-size: var(--type-aux); }
+.jm-node-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text); font-size: var(--type-aux); font-weight: 500; }
+.jm-node-foot > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jm-node-foot small { color: var(--subtle); font-weight: 400; }
+.jm-foot-more-wrap { position: relative; display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.jm-node-delete-btn:hover { background: color-mix(in srgb, #a23b35 10%, var(--surface)); color: #a23b35; }
+.jm-foot-menu { top: calc(100% + 4px); right: 0; left: auto; }
+.jm-text-body { width: 100%; height: 100%; padding: 12px; border: none; background: transparent; color: var(--text); font-size: var(--type-aux); line-height: 1.7; resize: none; outline: none; }
+.jm-group-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; height: 100%; }
+.jm-group-grid figure { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); }
+.jm-mini-head { display: flex; align-items: center; gap: 5px; color: var(--subtle); font-size: var(--type-aux); }
+.jm-group-grid img { flex: 1 1 auto; min-height: 0; width: 100%; border-radius: 6px; object-fit: cover; }
+.jm-mini-foot { display: flex; align-items: center; justify-content: space-between; color: var(--text); font-size: var(--type-aux); }
+.jm-mini-foot small { color: var(--subtle); }
+.jm-empty-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; }
+.jm-empty-actions { display: flex; gap: 8px; }
+.jm-empty-actions button { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font-size: var(--type-aux); cursor: pointer; transition: border-color .15s, color .15s; }
+.jm-empty-actions button:hover { border-color: var(--accent); color: var(--accent); }
+.jm-empty-body small { color: var(--subtle); font-size: var(--type-aux); }
+.jm-try-btn { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: none; border-radius: 7px; background: transparent; color: var(--muted); font-size: var(--type-aux); cursor: pointer; }
+.jm-try-btn:hover { background: var(--surface); color: var(--accent); }
+.jm-try-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-busy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: hidden; background: rgba(0, 0, 0, .55); color: #fff; }
+.jm-busy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .14) 50%, transparent 70%); transform: translateX(-100%); animation: jm-shimmer 1.6s ease-in-out infinite; }
+@keyframes jm-shimmer { to { transform: translateX(100%); } }
+.jm-busy small { font-size: var(--type-aux); }
+.jm-busy-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width .3s; }
+.jm-spinner { width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: jm-spin 0.9s linear infinite; }
+@keyframes jm-spin { to { transform: rotate(360deg); } }
+.jm-node-error { margin-top: 6px; padding: 6px 9px; border: 1px solid #a33b36; border-radius: 7px; color: #a33b36; font-size: var(--type-aux); }
+
+/* 选中工具栏 pop-in */
+.jm-node-toolbar { position: absolute; z-index: 6; bottom: calc(100% + 8px); left: 0; display: flex; align-items: center; gap: 2px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--jm-shadow-lg); white-space: nowrap; animation: jm-pop-in .16s ease-out both; }
+@keyframes jm-pop-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.jm-group-wrap { position: relative; display: flex; }
+.jm-group-btn { display: flex; align-items: center; gap: 5px; padding: 6px 9px; border: none; border-radius: 7px; background: transparent; color: var(--text); font-size: var(--type-aux); cursor: pointer; }
+.jm-group-btn:hover { background: var(--surface-soft); }
+.jm-group-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-group-menu { position: absolute; z-index: 7; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column; min-width: 150px; padding: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: var(--jm-shadow-lg); animation: jm-pop-in .14s ease-out both; }
+.jm-group-menu button { padding: 7px 9px; border: none; border-radius: 6px; background: transparent; color: var(--text); font-size: var(--type-aux); text-align: left; cursor: pointer; }
+.jm-group-menu button:hover:not(:disabled) { background: var(--surface-soft); }
+.jm-group-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-rich-btn { padding: 5px 8px; border: none; border-radius: 6px; background: transparent; color: var(--text); font-size: var(--type-aux); font-weight: 600; cursor: pointer; }
+.jm-rich-btn:hover { background: var(--surface-soft); }
+.jm-rich-btn.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-swatch { width: 14px; height: 14px; margin: 0 4px; border-radius: 4px; background: linear-gradient(135deg, #e74c3c, #f1c40f, #2ecc71, #3498db); }
+
+/* 提示词卡 + 聚焦光环 */
+.jm-prompt-card { position: relative; margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--jm-card); box-shadow: var(--jm-shadow); transition: border-color .18s, box-shadow .18s; }
+.jm-prompt-card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), var(--jm-shadow); }
+.jm-prompt-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.jm-square-btn { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.jm-square-btn:hover { border-color: var(--accent); color: var(--accent); }
+.jm-expand-btn { display: flex; padding: 4px; border: none; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.jm-expand-btn:hover { background: var(--surface-soft); color: var(--text); }
+.jm-ref-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.jm-ref-chip { display: flex; align-items: center; gap: 6px; padding: 3px 6px 3px 3px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--muted); font-size: var(--type-aux); }
+.jm-ref-chip img { width: 22px; height: 22px; border-radius: 5px; object-fit: cover; }
+.jm-ref-chip button { display: flex; padding: 2px; border: none; border-radius: 4px; background: transparent; color: var(--subtle); cursor: pointer; }
+.jm-ref-chip button:hover { color: #a33b36; }
+.jm-prompt-card textarea { width: 100%; min-height: 48px; border: none; background: transparent; color: var(--text); font-size: var(--type-aux); line-height: 1.6; resize: none; outline: none; }
+.jm-prompt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.jm-row-btn { display: flex; align-items: center; gap: 4px; padding: 5px 8px; border: none; border-radius: 7px; background: transparent; color: var(--muted); font-size: var(--type-aux); cursor: pointer; }
+.jm-row-btn:hover { background: var(--surface-soft); color: var(--text); }
+.jm-row-btn.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-row-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 58px;
+  max-width: 128px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-aux);
+  text-align: left;
+  cursor: pointer;
+}
+.jm-row-select-trigger:hover,
+.jm-row-select-trigger[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.jm-row-select-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jm-row-select-trigger > svg { flex: none; color: var(--subtle); transition: transform .16s var(--motion-ease-out); }
+.jm-row-select-trigger[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.jm-row-select-menu {
+  display: grid;
+  gap: 3px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius: 12px;
+  corner-shape: squircle;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 14px 32px color-mix(in srgb, #000 18%, transparent), inset 0 1px #fff8;
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+  animation: jm-row-menu-enter .14s var(--motion-ease-out) both;
+}
+.jm-row-select-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--type-aux);
+  text-align: left;
+  cursor: pointer;
+}
+.jm-row-select-menu button:hover,
+.jm-row-select-menu button.is-selected { background: color-mix(in srgb, var(--accent) 10%, var(--surface-soft)); color: var(--text); }
+.jm-row-select-menu button > svg { color: var(--accent); }
+@keyframes jm-row-menu-enter { from { opacity: .4; transform: translateY(-3px) scale(.98); } to { opacity: 1; transform: none; } }
+.jm-cost { margin-left: auto; color: var(--accent); font-size: var(--type-aux); white-space: nowrap; }
+.jm-send { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: none; border-radius: 9px; background: var(--accent); color: var(--surface); cursor: pointer; box-shadow: var(--jm-shadow); transition: transform .15s, opacity .15s; }
+.jm-send:hover:not(:disabled) { transform: translateY(-1px); }
+.jm-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.jm-motion-pop { position: absolute; z-index: 8; bottom: calc(100% + 6px); right: 0; width: 260px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--jm-shadow-lg); animation: jm-pop-in .14s ease-out both; }
+.jm-motion-pop strong { font-size: var(--type-aux); }
+.jm-motion-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 8px; }
+.jm-motion-grid button { padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: var(--type-aux); cursor: pointer; }
+.jm-motion-grid button.is-on { border-color: var(--accent); color: var(--accent); background: var(--jm-active); }
+
+/* 创建菜单 / 空态 */
+.jm-create-menu { position: absolute; z-index: 9; display: flex; flex-direction: column; gap: 2px; min-width: 168px; padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--jm-shadow-lg); animation: jm-pop-in .14s ease-out both; }
+.jm-create-menu small { padding: 4px 8px; color: var(--subtle); font-size: var(--type-aux); }
+.jm-create-menu button { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: none; border-radius: 7px; background: transparent; color: var(--text); font-size: var(--type-aux); cursor: pointer; }
+.jm-create-menu button:hover:not(:disabled) { background: var(--surface-soft); }
+.jm-create-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-create-menu--viewport { z-index: 20; width: min(184px, calc(100% - 16px)); min-width: 0; max-height: calc(100% - 16px); box-sizing: border-box; overflow: auto; overscroll-behavior: contain; }
+.jm-create-menu--viewport > * { flex-shrink: 0; }
+.jm-port-menu { width: 252px; max-height: min(360px, calc(100% - 16px)); overflow: auto; overscroll-behavior: contain; }
+.jm-port-menu.jm-create-menu--viewport { width: min(252px, calc(100% - 16px)); }
+.jm-connect-list { display: grid; gap: 2px; max-height: 190px; overflow: auto; }
+.jm-connect-option { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+.jm-connect-thumb { display: grid; flex: 0 0 30px; place-items: center; width: 30px; height: 30px; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--accent); }
+.jm-connect-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.jm-connect-label { display: grid; min-width: 0; gap: 2px; }
+.jm-connect-label strong { overflow: hidden; font-size: var(--type-aux); font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.jm-connect-label small { padding: 0; font-size: var(--type-micro, 11px); }
+.jm-connect-empty { margin: 2px 8px 7px; color: var(--subtle); font-size: var(--type-aux); }
+.jm-node-context-menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(236px, calc(100vw - 16px));
+  max-height: min(520px, calc(100vh - 16px));
+  overflow: auto;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow: var(--jm-shadow-lg, var(--shadow-popover));
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  animation: jm-pop-in .14s ease-out both;
+}
+.jm-node-context-head { display: grid; gap: 2px; padding: 7px 9px 8px; border-bottom: 1px solid var(--line); }
+.jm-node-context-head strong { overflow: hidden; color: var(--text); font-size: var(--type-aux); text-overflow: ellipsis; white-space: nowrap; }
+.jm-node-context-head small { color: var(--subtle); font-size: var(--type-micro, 11px); }
+.jm-node-context-section { display: grid; gap: 2px; padding: 4px 0; }
+.jm-node-context-section + .jm-node-context-section { border-top: 1px solid var(--line); }
+.jm-node-context-section button { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 7px 9px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: var(--type-aux); text-align: left; cursor: pointer; }
+.jm-node-context-section button:hover:not(:disabled) { background: var(--surface-soft); color: var(--accent); }
+.jm-node-context-section button:disabled { opacity: .42; cursor: not-allowed; }
+.jm-node-context-section button.is-danger { color: #a23b35; }
+.jm-start { position: absolute; top: 180px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 18px; width: 760px; transform: translateX(-50%); }
+.jm-start strong { font-size: var(--type-title); }
+.jm-start-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+.jm-start-grid button { display: flex; align-items: center; gap: 9px; padding: 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-size: var(--type-aux); cursor: pointer; box-shadow: var(--jm-shadow); transition: border-color .15s, color .15s; }
+.jm-start-grid button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.jm-start-grid button:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-start small { color: var(--subtle); font-size: var(--type-aux); }
+
+/* 底部左视图控制区 */
+.jm-view-cluster { position: absolute; z-index: 7; bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.jm-help-circle { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: var(--jm-shadow); }
+.jm-cluster { display: flex; align-items: center; gap: 2px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); box-shadow: var(--jm-shadow); }
+.jm-cluster button { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: none; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.jm-cluster button:hover { background: var(--surface-soft); color: var(--text); }
+.jm-cluster button.is-on { background: var(--jm-active); color: var(--accent); }
+.jm-cluster span { min-width: 44px; color: var(--text); font-size: var(--type-aux); text-align: center; }
+.jm-pop { position: absolute; bottom: calc(100% + 8px); left: 0; width: 320px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--jm-shadow-lg); animation: jm-pop-in .14s ease-out both; }
+.jm-pop strong { font-size: var(--type-body); }
+.jm-pop p { margin: 7px 0 0; color: var(--muted); font-size: var(--type-aux); line-height: 1.6; }
+
+/* 底部中节点工具栏 */
+.jm-node-bar { position: absolute; z-index: 7; bottom: 16px; display: flex; align-items: center; gap: 4px; padding: 6px; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--jm-shadow-lg); }
+.jm-node-bar button { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: none; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+.jm-node-bar button:hover { background: var(--surface-soft); color: var(--text); }
+.jm-node-bar button.is-on { background: var(--jm-active); color: var(--accent); }
+.jm-bar-plus { background: var(--accent) !important; color: var(--surface) !important; box-shadow: var(--jm-shadow); }
+
+/* 底部右 */
+.jm-corner-right { position: absolute; z-index: 7; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.jm-minimap { width: 200px; height: 130px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--jm-shadow); cursor: crosshair; }
+.jm-minimap rect { fill: var(--line-strong); }
+.jm-minimap rect.is-on { fill: var(--accent); }
+.jm-minimap-view { fill: none !important; stroke: var(--accent); stroke-width: 6; transition: all .2s; }
+.jm-agent-btn { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--accent); cursor: pointer; box-shadow: var(--jm-shadow); }
+.jm-agent-btn.is-on { border-color: var(--accent); background: var(--jm-active); }
+
+/* Agent 抽屉 */
+.jm-agent { position: absolute; z-index: 8; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: 344px; border-left: 1px solid var(--line); background: var(--surface); box-shadow: var(--jm-shadow-lg); }
+.jm-agent-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.jm-agent-head strong { font-size: var(--type-body); }
+.jm-agent-flow { display: flex; flex: 1 1 auto; flex-direction: column; gap: 10px; overflow: auto; padding: 14px; }
+.jm-agent-msg { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: var(--type-aux); line-height: 1.7; }
+.jm-agent-msg.is-user { align-self: flex-end; background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.jm-agent-msg.is-note { color: var(--muted); }
+.jm-agent-input { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.jm-agent-input textarea { flex: 1; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: var(--type-aux); resize: none; }
+.jm-agent-input button { display: flex; align-items: center; justify-content: center; width: 34px; border: none; border-radius: 8px; background: var(--surface-soft); color: var(--muted); }
+
+/* 弹层 */
+.jm-list-overlay { position: absolute; z-index: 10; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--text) 38%, transparent); }
+.jm-list-card, .jm-toolbox-card, .jm-expand-card { display: flex; flex-direction: column; width: min(720px, 86%); max-height: 78%; overflow: auto; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--jm-shadow-lg); animation: jm-pop-in .18s ease-out both; }
+.jm-expand-card { width: min(880px, 90%); }
+.jm-expand-card textarea { min-height: 320px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); color: var(--text); font-size: var(--type-aux); line-height: 1.7; resize: vertical; }
+.jm-expand-card img, .jm-expand-card video { max-height: 62vh; border-radius: 10px; object-fit: contain; }
+.jm-media-preview-dialog { box-sizing: border-box; width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 16px; overflow: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--jm-shadow-lg); }
+.jm-media-preview-dialog::backdrop { background: #17171799; backdrop-filter: blur(6px); }
+.jm-media-preview-content { display: flex; flex-direction: column; min-width: 0; gap: 12px; }
+.jm-media-preview-content > .jm-assets-head { flex-shrink: 0; justify-content: space-between; padding: 0; }
+.jm-media-preview-content > :is(img, video) { display: block; width: 100%; min-height: 0; max-height: calc(100dvh - 120px); border-radius: 12px; object-fit: contain; }
+.jm-media-preview-content > video { background: #111; }
+.jm-media-preview-content > textarea { min-height: min(320px, 55dvh); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--text); font: inherit; line-height: 1.7; resize: vertical; }
+@supports (corner-shape: squircle) { .jm-media-preview-dialog, .jm-media-preview-content > :is(img, video, textarea), .jm-video-preview-btn { corner-shape: squircle; } }
+.jm-list-card table { width: 100%; border-collapse: collapse; font-size: var(--type-aux); }
+.jm-list-card th, .jm-list-card td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.jm-list-card th { color: var(--subtle); font-weight: 500; }
+.jm-list-card tbody tr { cursor: pointer; }
+.jm-list-card tbody tr:hover { background: var(--surface-soft); }
+.jm-toolbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.jm-toolbox-grid button { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 14px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: var(--type-aux); cursor: pointer; }
+.jm-toolbox-grid button:hover:not(:disabled) { border-color: var(--accent); }
+.jm-toolbox-grid button:disabled { opacity: 0.5; cursor: not-allowed; }
+.jm-toolbox-grid small { color: var(--subtle); }
+.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-source-note { display: block; padding: 0 2px; color: var(--subtle); font-size: var(--type-aux); line-height: 1.4; }

@@ -1,0 +1,46 @@
+/* 2026-11-21 即梦式无限画布（视频制作步） */
+.video-canvas-wrap-root { display: flex; flex-direction: column; gap: 10px; }
+.video-canvas-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.video-canvas-toolbar .quiet-button { padding: 5px 9px; }
+.video-canvas-zoom { min-width: 44px; text-align: center; font-size: var(--type-aux); color: var(--muted, #6d6a63); }
+.video-canvas-toolbar-sep { width: 1px; height: 18px; background: var(--line, #e3e0d8); }
+.video-canvas-hint { font-size: var(--type-aux); color: var(--muted, #6d6a63); }
+.video-canvas-viewport {
+  position: relative; overflow: hidden; height: 560px;
+  border: 1px solid var(--line, #e3e0d8); border-radius: 12px;
+  background-color: #f7f5f0;
+  background-image: radial-gradient(circle, #d9d5ca 1px, transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.video-canvas-viewport:active { cursor: grabbing; }
+.video-canvas-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.video-canvas-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.video-canvas-edges path { fill: none; stroke: #a09c90; stroke-width: 1.6; }
+.video-canvas-node {
+  position: absolute; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid var(--line, #e3e0d8); border-radius: 12px;
+  box-shadow: 0 1px 5px rgba(30, 25, 10, 0.08);
+}
+.video-canvas-node.kind-prompt { border-top: 3px solid #2f6b4f; }
+.video-canvas-node.kind-image { border-top: 3px solid #b9862e; }
+.video-canvas-node.kind-video { border-top: 3px solid #4a6fa5; }
+.video-canvas-node-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  padding: 8px 10px 6px; cursor: grab;
+}
+.video-canvas-node-head strong { font-size: var(--type-aux); }
+.video-canvas-node-head small { font-size: var(--type-aux); color: var(--muted, #6d6a63); white-space: nowrap; }
+.video-canvas-node-body {
+  flex: 1; margin: 0 10px; padding: 6px 8px; overflow: auto;
+  font-size: var(--type-aux); line-height: 1.55; white-space: pre-wrap;
+  background: #faf8f3; border-radius: 8px; max-height: 132px;
+}
+.video-canvas-node-media {
+  height: 128px; margin: 0 10px; display: flex; align-items: center; justify-content: center;
+  background: #f2f0ea; border-radius: 8px; overflow: hidden; color: var(--muted, #6d6a63);
+}
+.video-canvas-node-media img, .video-canvas-node-media video { width: 100%; height: 100%; object-fit: cover; }
+.video-canvas-node-error { margin: 6px 10px 0; font-size: var(--type-aux); color: #a03d2e; }
+.video-canvas-node-actions { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 10px; }
+.video-canvas-node-actions .quiet-button { padding: 4px 8px; font-size: var(--type-aux); }

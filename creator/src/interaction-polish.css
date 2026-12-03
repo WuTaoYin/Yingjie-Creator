@@ -1,0 +1,303 @@
+.card-edge-light {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-edge-light[data-card-light]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    background: linear-gradient(var(--card-light-angle, 90deg), transparent, #366b578c, transparent)
+      var(--card-light-position) / var(--card-light-size, min(60%, 132px) 2px) no-repeat;
+  }
+
+  .card-edge-light[data-card-light="top"] {
+    --card-light-position: var(--card-light-offset) top;
+  }
+
+  .card-edge-light[data-card-light="bottom"] {
+    --card-light-position: var(--card-light-offset) bottom;
+  }
+
+  .card-edge-light:is([data-card-light="left"], [data-card-light="right"]) {
+    --card-light-angle: 180deg;
+    --card-light-size: 2px min(75%, 120px);
+  }
+
+  .card-edge-light[data-card-light="left"] {
+    --card-light-position: left var(--card-light-offset);
+  }
+
+  .card-edge-light[data-card-light="right"] {
+    --card-light-position: right var(--card-light-offset);
+  }
+}
+
+.explore-heading,
+.directory-header {
+  align-items: center;
+  min-height: 40px;
+}
+
+.explore-heading h1,
+.directory-header h1 { margin: 0; }
+
+.directory-header > span,
+.explore-filter-bar > span {
+  color: var(--muted);
+  font-size: var(--type-aux);
+  white-space: nowrap;
+}
+
+.explore-page .explore-search {
+  width: min(100%, 280px);
+  height: 38px;
+  color: var(--muted);
+}
+
+.explore-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.inspiration-grid { gap: 16px; }
+.inspiration-grid .explore-no-results { grid-column: 1 / -1; }
+
+.inspiration-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.inspiration-card .inspiration-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.65;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.inspiration-card .inspiration-image img {
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px;
+}
+
+.inspiration-content {
+  grid-template-rows: auto auto 1fr auto;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.inspiration-category {
+  color: var(--muted);
+  font-size: var(--type-aux);
+}
+
+.inspiration-content h2 {
+  font-weight: 650;
+  white-space: normal;
+}
+
+.inspiration-content p { color: var(--muted); }
+.inspiration-content .inspiration-action { align-self: end; min-height: 34px; }
+.explore-source-note a { text-decoration: underline; text-underline-offset: 3px; }
+
+.tool-category > header {
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tool-card-grid { gap: 9px; }
+.tool-card-grid .tool-card {
+  min-height: 68px;
+  background: var(--surface);
+}
+
+.tool-card-grid .tool-card > svg:last-child { grid-column: -2 / -1; }
+.tool-card-copy strong, .tool-card-copy small { white-space: normal; overflow-wrap: anywhere; }
+
+:is(.cultural-workflow-steps, .video-workflow-simple .video-workflow-steps) {
+  --workflow-step-text-size: var(--type-body);
+  --workflow-step-inline-padding: 6px;
+}
+
+:is(.cultural-workflow-steps, .video-workflow-simple .video-workflow-steps) > button {
+  min-height: 38px;
+  padding: 0 var(--workflow-step-inline-padding);
+}
+
+.cultural-workflow-steps > button,
+.video-workflow-simple .video-workflow-steps > button strong {
+  font-size: var(--workflow-step-text-size);
+  font-weight: 570;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  :is(.cultural-workflow-steps, .video-workflow-simple .video-workflow-steps) {
+    --workflow-step-text-size: var(--type-aux);
+    --workflow-step-inline-padding: 2px;
+  }
+}
+
+.workspace details > summary:not(:has(> svg)) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: 32px;
+  padding: 4px 6px 4px 2px;
+  border-radius: var(--radius-compact);
+  corner-shape: superellipse(1.15);
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.workspace details > summary::-webkit-details-marker { display: none; }
+
+.workspace details > summary:not(:has(> svg))::before {
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline: 3px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(45deg);
+  content: '';
+}
+
+.workspace details[open] > summary:not(:has(> svg))::before {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.workspace details > summary:hover,
+.workspace details[open] > summary { color: var(--text); }
+
+.workspace details > summary:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 2px;
+}
+
+.workspace .screenplay-scene-accordion summary:focus-visible { outline-offset: -2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace details > summary { transition: color var(--motion-control) var(--motion-ease-out); }
+
+  .workspace details > summary::before,
+  .workspace .screenplay-scene-accordion summary > svg,
+  .select-menu-trigger > svg {
+    transition: transform var(--motion-control) var(--motion-ease-out);
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .workspace details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size var(--motion-disclosure) var(--motion-ease-out),
+        opacity var(--motion-control) var(--motion-ease-out),
+        content-visibility var(--motion-disclosure) allow-discrete;
+    }
+
+    .workspace details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+.flow-button-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  min-inline-size: 0;
+}
+
+.flow-button-content > svg { flex: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-button-content {
+    transition: transform 120ms ease-out;
+  }
+
+  .flow-button:focus-visible:not(:disabled, [aria-disabled='true']) > .flow-button-content {
+    transform: translateY(-1px);
+  }
+
+  .flow-button:active:not(:disabled, [aria-disabled='true']) > .flow-button-content {
+    transform: translateY(1px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .flow-button:hover:not(:active, :disabled, [aria-disabled='true']) > .flow-button-content {
+      transform: translateY(-1px);
+    }
+  }
+
+  .workflow-action-pulse {
+    position: fixed;
+    z-index: 1001;
+    inline-size: 30px;
+    block-size: 30px;
+    translate: -50% -50%;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    outline: 1px solid #fff9;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-content-enter { animation: workspace-content-enter var(--motion-enter) var(--motion-ease-out); }
+  :is(.cultural-workflow-stage, .video-simple-stage, .crochet-sample-content, .video-simple-drawer:not([hidden])) {
+    animation: workflow-content-enter var(--motion-enter) var(--motion-ease-out);
+  }
+  .select-menu-popover { animation: select-menu-enter var(--motion-control) var(--motion-ease-out) both; }
+  .toast { animation: toast-enter var(--motion-enter) var(--motion-ease-out); }
+}
+
+@keyframes workspace-content-enter {
+  from { opacity: .68; }
+  to { opacity: 1; }
+}
+
+@keyframes workflow-content-enter {
+  from { opacity: .65; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes select-menu-enter {
+  from { opacity: .42; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (max-width: 760px) {
+  .explore-page .explore-search { width: 100%; }
+  .creator-tool-directory .directory-header { flex-direction: row; align-items: center; }
+}
+
+@media (max-width: 480px) {
+  .explore-filter-bar { flex-wrap: wrap; }
+  .inspiration-grid { gap: 12px; }
+}

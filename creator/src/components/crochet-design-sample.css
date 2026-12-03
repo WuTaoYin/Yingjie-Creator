@@ -1,0 +1,250 @@
+.crochet-sample {
+  --crochet-image-surface: color-mix(in srgb, var(--surface-raised) 86%, #80927b 14%);
+  min-width: 0;
+  margin-block: 12px 20px;
+  scroll-margin-block-start: 14px;
+  border-block: 1px solid var(--line);
+  color: var(--text);
+}
+
+.crochet-sample-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.crochet-sample-title { min-width: 0; }
+.crochet-sample-title h2 { margin: 0; font-size: var(--type-body); line-height: 1.35; }
+.crochet-sample-title p { margin: 2px 0 0; color: var(--muted); font-size: var(--type-aux); }
+.crochet-sample-header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.crochet-sample-header-actions > button[aria-expanded] svg { transition: transform var(--motion-control) var(--motion-ease-out); }
+.crochet-sample-header-actions > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.crochet-sample-content {
+  display: grid;
+  gap: 16px;
+  padding: 6px 0 18px;
+}
+
+.crochet-sample-steps {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--crochet-step-count, 3), minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, calc(var(--crochet-step-count, 3) * 106px));
+  padding: 6px 4px;
+}
+
+.crochet-sample-steps:not([data-water='on']) > .ui-nav-drop {
+  display: block;
+  inset: 6px auto 6px 4px;
+  width: calc((100% - 5px) / var(--crochet-step-count, 3) - 3px);
+  transform: translateX(calc(var(--crochet-step, 0) * (100% + 3px)));
+}
+
+.crochet-sample-steps[data-water='off'] > .ui-liquid-water { display: none; }
+
+.crochet-sample-steps > button {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  color: var(--muted);
+  background: transparent;
+  font-size: var(--type-aux);
+  line-height: 1.3;
+  transition: color .15s ease;
+}
+
+.crochet-sample-steps > button:hover,
+.crochet-sample-steps > button[aria-current='step'] { color: var(--text); }
+.crochet-sample-steps > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.crochet-sample-origin {
+  display: grid;
+  grid-template-columns: minmax(140px, 245px) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+
+.crochet-sample-origin img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--crochet-image-surface);
+  object-fit: contain;
+}
+
+.crochet-sample-origin h3 { margin: 0 0 7px; font-size: var(--type-body); }
+.crochet-sample-origin dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 0 0 12px; }
+.crochet-sample-origin dt, .crochet-sample-muted { color: var(--muted); }
+.crochet-sample-origin dd { margin: 0; }
+.crochet-sample-muted { margin: 0 0 8px; font-size: var(--type-aux); }
+
+.crochet-sample-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.crochet-sample-actions a, .crochet-sample-actions button { min-height: 35px; }
+
+.crochet-sample-candidates, .crochet-sample-final { display: grid; gap: 12px; }
+.crochet-sample-candidate-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.crochet-sample-candidate { min-width: 0; }
+.crochet-sample-candidate-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.crochet-sample-candidate-card[data-selected='true'] {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 1px var(--mint);
+}
+
+.crochet-sample-candidate-preview,
+.crochet-sample-candidate-card > .crochet-sample-placeholder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  background: var(--crochet-image-surface);
+}
+.crochet-sample-candidate-preview {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+.crochet-sample-candidate-preview > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.crochet-sample-preview-zoom {
+  position: absolute;
+  inset: auto 6px 6px auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  pointer-events: none;
+}
+
+.crochet-sample-candidate-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 9px;
+  color: var(--text);
+}
+.crochet-sample-candidate-caption > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--type-aux);
+}
+.crochet-sample-candidate-card > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.crochet-sample-record { min-width: 0; margin-top: 6px; color: var(--muted); font-size: var(--type-aux); overflow-wrap: anywhere; }
+.crochet-sample-record summary { width: fit-content; min-height: 26px; padding-block: 3px; color: var(--muted); cursor: pointer; }
+.crochet-sample-record summary:hover { color: var(--text); }
+.crochet-sample-record p { margin: 6px 0 0; white-space: pre-wrap; }
+.crochet-sample-record dl, .crochet-sample-notes dl { display: grid; gap: 6px; margin: 6px 0 10px; }
+.crochet-sample-record dt, .crochet-sample-notes dt { color: var(--muted); }
+.crochet-sample-record dd, .crochet-sample-notes dd { margin: 0; color: var(--text); }
+.crochet-sample-notes { padding: 10px 0 0; border-top: 1px solid var(--line); }
+.crochet-sample-notes h3 { margin: 0 0 6px; font-size: var(--type-body); }
+.crochet-sample-notes p { margin: 0; white-space: pre-wrap; }
+.crochet-sample-notes ul { margin: 0; padding-inline-start: 20px; }
+.crochet-sample-notes li + li { margin-top: 4px; }
+
+.crochet-sample-comparison { display: grid; grid-template-columns: minmax(140px, .7fr) minmax(0, 1.5fr); gap: 12px; }
+.crochet-sample-review { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; }
+.crochet-sample-review dt { color: var(--muted); font-size: var(--type-aux); }
+.crochet-sample-review dd { margin: 2px 0 0; }
+.crochet-sample-comparison figure { min-width: 0; margin: 0; }
+.crochet-sample-comparison figcaption { min-height: 29px; color: var(--muted); font-size: var(--type-aux); }
+.crochet-sample-comparison-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.crochet-sample-comparison-preview:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.crochet-sample-comparison img, .crochet-sample-placeholder {
+  width: 100%;
+  height: clamp(166px, 28vw, 360px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--crochet-image-surface);
+}
+
+.crochet-sample-comparison img { display: block; object-fit: contain; }
+.crochet-sample-line-art img { background: #fff; }
+.crochet-sample-placeholder, .crochet-sample-candidate-card > .crochet-sample-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+.crochet-sample-candidate-card > .crochet-sample-placeholder { height: auto; min-height: 0; border: 0; border-radius: 0; }
+
+@media (max-width: 640px) {
+  .crochet-sample-header:has(button[aria-expanded='true']) { grid-template-columns: minmax(0, 1fr); }
+  .crochet-sample-header:has(button[aria-expanded='true']) .crochet-sample-header-actions { justify-content: flex-start; }
+  .crochet-sample-origin { grid-template-columns: minmax(86px, 28%) minmax(0, 1fr); gap: 10px; align-items: start; }
+  .crochet-sample-candidate-grid { gap: 7px; }
+  .crochet-sample-candidate-caption { min-height: 44px; padding: 6px; font-size: var(--type-aux); }
+  .crochet-sample-comparison { grid-template-columns: 1fr; }
+  .crochet-sample-comparison img, .crochet-sample-placeholder { height: auto; min-height: 120px; max-height: 280px; }
+}
+
+@media (max-width: 380px) {
+  .crochet-sample-header { gap: 7px; }
+  .crochet-sample-header-actions > button { padding-inline: 6px; font-size: var(--type-aux); }
+  .crochet-sample-steps > button { padding-inline: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crochet-sample-header-actions > button[aria-expanded] svg, .crochet-sample-steps button, .crochet-sample-candidate-card { transition: none; }
+  .crochet-sample-steps > .ui-nav-drop { transition: none; }
+}

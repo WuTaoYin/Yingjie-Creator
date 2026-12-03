@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "source": {
+    "provider": "dreamina",
+    "projectId": "00000000-0000-4000-8000-000000000001",
+    "name": "合成画布示例",
+    "webUrl": "",
+    "exportedAt": "2000-01-01T00:00:00Z",
+    "draftVersion": 1
+  },
+  "nodes": [
+    {
+      "nodeId": "demo-prompt",
+      "type": "text",
+      "title": "产品构图",
+      "text": "保持收纳器的轮廓与比例，设置中性背景。",
+      "downstreamNodeIds": [
+        "demo-image"
+      ]
+    },
+    {
+      "nodeId": "demo-image",
+      "type": "image",
+      "title": "画面节点",
+      "description": "连接成图后可继续配置视频节点。",
+      "upstreamNodeIds": [
+        "demo-prompt"
+      ]
+    }
+  ]
+}

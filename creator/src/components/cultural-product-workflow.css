@@ -1,0 +1,204 @@
+.cultural-workflow {
+  --cultural-preview: color-mix(in srgb, var(--surface-raised) 90%, var(--mint) 10%);
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  margin-block: 12px 24px;
+  color: var(--text);
+}
+
+.cultural-workflow-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cultural-workflow-header h2 { margin: 0; font-size: var(--type-title); line-height: 1.35; }
+.cultural-workflow-object { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.cultural-workflow-object-label { display: grid; gap: 2px; min-width: 0; font-size: var(--type-body); }
+.cultural-workflow-object-label > span, .cultural-workflow-caption { color: var(--muted); font-size: var(--type-aux); }
+.cultural-workflow-object-image { width: 42px; flex: 0 0 42px; }
+.cultural-workflow-object-image > .cultural-workflow-preview { aspect-ratio: 1; border-radius: 8px; }
+.cultural-workflow-object-image > .cultural-workflow-preview > span { display: none; }
+
+.image-design-options { display: grid; gap: 12px; }
+.image-prototype-summary { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.image-prototype-summary > img {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  object-fit: cover;
+}
+.image-prototype-summary > div { display: grid; min-width: 0; gap: 2px; }
+.image-prototype-summary > div > :is(span, small), .image-prototype-summary > a { color: var(--muted); font-size: var(--type-aux); }
+.image-prototype-summary > div > strong { overflow-wrap: anywhere; font-size: var(--type-body); }
+.image-prototype-summary > a { flex: none; margin-inline-start: auto; }
+
+.cultural-workflow-steps {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 448px);
+  padding: 4px;
+}
+
+.cultural-workflow-steps:not([data-water='on']) > .ui-nav-drop:not([hidden]) {
+  display: block;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 12px) / 3);
+  transform: translateX(calc(var(--cultural-active-step, 0) * (100% + 2px)));
+}
+
+.cultural-workflow-steps[data-water='on'] > .ui-nav-drop,
+.cultural-workflow-steps[data-water='off'] > .ui-liquid-water { display: none; }
+
+.cultural-workflow-steps > button {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cultural-workflow-steps > button:disabled { color: var(--subtle); background: transparent; }
+.cultural-workflow-steps > button:hover:not(:disabled),
+.cultural-workflow-steps > button[aria-current='step'] { color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cultural-workflow-steps > .ui-nav-drop { transition: none; }
+}
+
+.cultural-workflow-stage {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.cultural-workflow-stage > h3 { width: fit-content; margin: 0; font-size: var(--type-body); }
+.cultural-workflow-stage > h3:focus { outline: none; }
+.cultural-workflow-stage[data-revealing='true'] { visibility: hidden; }
+.cultural-workflow-composer { display: grid; min-width: 0; gap: 10px; }
+.cultural-workflow textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  corner-shape: squircle;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.cultural-workflow-composer textarea { min-height: 72px; }
+.cultural-workflow textarea::placeholder { color: var(--muted); }
+.cultural-workflow :is(button, a, textarea, summary):focus-visible,
+.cultural-workflow-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cultural-workflow-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cultural-workflow-actions > .cultural-workflow-caption { margin-right: auto; }
+.cultural-workflow-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.cultural-workflow-options > * { flex: 1 1 140px; }
+.cultural-workflow-disclosure { min-width: 0; color: var(--muted); font-size: var(--type-aux); }
+.cultural-workflow-disclosure[open] > summary { margin-bottom: 7px; }
+.cultural-workflow-disclosure > label:not(.cultural-workflow-sr-only) { display: block; margin: 8px 0 5px; }
+.cultural-workflow-disclosure > button { margin-top: 6px; }
+.cultural-workflow-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  align-items: start;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  corner-shape: squircle;
+  background: var(--surface);
+}
+.cultural-workflow-proof-preview .cultural-workflow-preview { background: var(--surface-raised); }
+.cultural-workflow-proof-fields, .cultural-workflow-proof-fields label { display: grid; min-width: 0; gap: 6px; }
+.cultural-workflow-proof-fields > p, .cultural-workflow-proof-feedback > span, .cultural-workflow-proof-fields label > span {
+  color: var(--muted);
+  font-size: var(--type-aux);
+}
+.cultural-workflow-proof-fields p { margin: 0; overflow-wrap: anywhere; }
+.cultural-workflow-proof-feedback { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cultural-workflow-proof-feedback p { margin-top: 3px; white-space: pre-wrap; }
+.cultural-workflow-prompt { max-height: 18rem; margin: 6px 0 10px; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.cultural-workflow-candidates, .cultural-workflow-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 208px), 1fr));
+  gap: 12px;
+}
+
+.cultural-workflow-candidates > article, .cultural-workflow-files > figure { min-width: 0; margin: 0; }
+.cultural-workflow-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  corner-shape: squircle;
+  background: var(--cultural-preview);
+  cursor: zoom-in;
+}
+
+.cultural-workflow-preview:hover { border-color: var(--line-strong); }
+.cultural-workflow-candidates > [data-selected='true'] > .cultural-workflow-preview { border-color: var(--mint); }
+.cultural-workflow-preview > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cultural-workflow-preview > span {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  corner-shape: round;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--text);
+  backdrop-filter: blur(8px);
+}
+
+.cultural-workflow-candidate-label,
+.cultural-workflow-files figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 7px; font-size: var(--type-aux); }
+.cultural-workflow-candidate-label > span,
+.cultural-workflow-files figcaption > span { min-width: 0; overflow-wrap: anywhere; }
+.cultural-workflow-files figcaption > a { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 6px; color: var(--muted); }
+.cultural-workflow-files figcaption > a:hover { color: var(--text); background: var(--surface-raised); }
+.cultural-workflow-status { display: flex; gap: 7px; align-items: center; margin: 0; color: var(--muted); font-size: var(--type-aux); }
+.cultural-workflow-status > svg { flex: 0 0 16px; }
+.cultural-workflow-status.is-error { color: var(--danger); }
+.cultural-workflow-job { display: grid; gap: 5px; }
+.cultural-workflow-job progress { width: min(100%, 260px); height: 4px; accent-color: var(--mint); }
+.cultural-workflow-upload { position: relative; cursor: pointer; }
+.cultural-workflow-upload[aria-disabled='true'] { cursor: default; color: var(--subtle); }
+.cultural-workflow-upload > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.cultural-workflow-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 500px) {
+  .cultural-workflow-proof { grid-template-columns: minmax(0, 1fr); }
+  .cultural-workflow-header { align-items: flex-start; flex-direction: column; }
+  .cultural-workflow-object { width: 100%; }
+  .cultural-workflow-object-label { flex: 1 1 80px; }
+  .cultural-workflow-candidates, .cultural-workflow-files { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 9px; }
+}
+

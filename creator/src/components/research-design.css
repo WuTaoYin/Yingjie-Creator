@@ -1,0 +1,16 @@
+.research-design-card { margin: 0 0 22px; padding: 22px; border: 1px solid var(--line, #dedede); border-radius: 14px; background: var(--surface, #fff); color: var(--text, #252525); }
+.research-design-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.research-design-heading span, .research-design-card dt { color: var(--muted, #777); font-size: var(--type-body); }
+.research-design-heading h2 { margin: 6px 0 12px; font-size: var(--type-title); font-weight: 550; line-height: 1.5; }
+.research-design-heading a { flex-shrink: 0; color: inherit; font-size: var(--type-body); text-underline-offset: 4px; }
+.research-design-card p, .research-design-card li, .research-design-card dd, .research-design-card summary { font-size: var(--type-body); line-height: 1.8; }
+.research-design-card dl { display: flex; flex-wrap: wrap; gap: 15px 35px; margin: 18px 0; }
+.research-design-card dd { margin: 4px 0 0; }
+.research-design-conflicts { padding: 12px 16px; border-left: 3px solid #b78033; background: #b780330c; }
+.research-design-conflicts strong { font-size: var(--type-body); }.research-design-conflicts ul { padding-left: 18px; margin: 5px 0; }
+.research-design-card details { margin-top: 14px; }.research-design-card summary { cursor: pointer; }
+.research-design-card pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; font: inherit; font-size: var(--type-body); line-height: 1.8; }
+.research-design-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 14px; }
+.research-design-actions p { max-width: 65ch; margin: 0; }.research-design-actions > div { display: flex; gap: 9px; flex-shrink: 0; }
+.research-design-error { display: flex; gap: 16px; align-items: center; }.research-design-error p { color: #a34f30; }
+@media (max-width: 700px) { .research-design-card { padding: 16px; }.research-design-heading, .research-design-actions { flex-direction: column; gap: 8px; }.research-design-card dl { gap: 13px; }.research-design-actions > div { flex-wrap: wrap; } }
