@@ -1322,7 +1322,7 @@ function App() {
             onDownload={() => downloadAsset(asset)}
             onReference={() => { (asset.type === 'image' ? toggleReference : toggleVideoReference)(asset.id); setView(asset.type === 'image' ? 'image' : 'video'); }}
           />)}</div> : <EmptyState icon="image" title="没有找到素材" detail="试着更改筛选条件，或导入本地图片和视频。" onAction={() => uploadRef.current?.click()} action="导入素材" />}
-          <div className="sample-attribution">馆藏图像：The Met Open Access（CC0）· 仅作创作参考，非模型生成结果。</div>
+          <div className="sample-attribution">内置样例图为本地合成演示素材，不代表真实馆藏或特定授权素材。</div>
         </section>}
 
         {view === 'agent' && <section className="agent-page"><div className="page-head"><div><div className="eyebrow">创作辅助</div><h1>创作 Agent</h1><p>把需求整理成可编辑的分镜计划，并提交为待接入任务。</p></div><span className="local-only-badge"><i />本地模板模式</span></div><AgentPanel assets={studio.assets} activeSkill={activeSkill} onSkillChange={setActiveSkill} initialBrief={agentBrief} onSubmit={addTask} onAddToCanvas={addToCanvas} onNotify={notify} /></section>}

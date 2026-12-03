@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Asset } from '../types';
+import { getSampleAttributionText, getSampleReferenceTags } from '../samples';
 import type { SampleSpec } from '../samples';
 import { Icon } from './Icon';
 import { getCachedAdditionalImages, loadAdditionalImages } from './relicImages';
@@ -22,8 +23,8 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
   onClose: () => void;
   initialImageIndex?: number;
 }) {
-  const [additionalImages, setAdditionalImages] = useState<string[]>(() => sample.extraImages ?? getCachedAdditionalImages(sample.objectID) ?? []);
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(() => sample.extraImages !== undefined || getCachedAdditionalImages(sample.objectID) !== undefined ? 'ready' : 'loading');
+  const [additionalImages, setAdditionalImages] = useState<string[]>(() => sample.extraImages ?? (sample.sourceProvider === 'met' ? getCachedAdditionalImages(sample.objectID) : undefined) ?? []);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(() => sample.extraImages !== undefined || sample.sourceProvider !== 'met' || getCachedAdditionalImages(sample.objectID) !== undefined ? 'ready' : 'loading');
   const [activeIndex, setActiveIndex] = useState(initialImageIndex);
   const [dimensions, setDimensions] = useState<Record<string, { width: number; height: number }>>({});
   const [activePanel, setActivePanel] = useState<'culture' | 'images'>('culture');
@@ -34,9 +35,10 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
   const closeTimerRef = useRef<number | undefined>(undefined);
   const isClosingRef = useRef(false);
   const imageCountRef = useRef(1);
+  const imageCollectionLabel = sample.sourceProvider === 'met' ? '馆藏图片' : sample.sourceProvider === 'synthetic' ? '示例图片' : '图片';
 
   const images = useMemo<GalleryImage[]>(() => [
-    { id: sample.id, src: primarySrc, name: `${sample.name} · 馆藏主图` },
+    { id: sample.id, src: primarySrc, name: `${sample.name} · ${sample.sourceProvider === 'met' ? '馆藏主图' : sample.sourceProvider === 'synthetic' ? '示例主图' : '主图'}` },
     ...additionalImages.map((src, index) => ({
       id: `${sample.id}-view-${index + 1}`,
       src,
@@ -72,6 +74,11 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
       setLoadState('ready');
       return;
     }
+    if (sample.sourceProvider !== 'met') {
+      setAdditionalImages([]);
+      setLoadState('ready');
+      return;
+    }
     const cached = getCachedAdditionalImages(sample.objectID);
     if (cached !== undefined) {
       setAdditionalImages(cached);
@@ -93,7 +100,7 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
         setLoadState('error');
       });
     return () => { active = false; };
-  }, [sample.objectID, sample.extraImages]);
+  }, [sample.objectID, sample.extraImages, sample.sourceProvider]);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -131,7 +138,7 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
       height: size.height,
       createdAt: new Date().toISOString(),
       favorite: false,
-      tags: ['文物参考', sample.sourceProvider === 'wikimedia' ? 'Wikimedia Commons' : 'The Met Open Access', sample.license || 'CC0', sample.category],
+      tags: getSampleReferenceTags(sample),
     });
   };
 
@@ -167,33 +174,33 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
             <span className="relic-gallery-counter">{activeIndex + 1} / {images.length}</span>
           </div>
           <div className="relic-gallery-actions">
-            <div><strong>{activeImage.name}</strong><span>{loadState === 'loading' ? '正在读取馆藏图片…' : `${images.length} 张馆藏图片`}</span></div>
+            <div><strong>{activeImage.name}</strong><span>{loadState === 'loading' ? `正在读取${imageCollectionLabel}…` : `${images.length} 张${imageCollectionLabel}`}</span></div>
             <button className={`primary-button ${isReference ? 'relic-reference-added' : ''}`} type="button" disabled={!isReference && references.length >= 8} onClick={toggleActiveReference}>
               <Icon name={isReference ? 'check' : 'plus'} size={15}/>{isReference ? '移除参考' : references.length >= 8 ? '参考已满' : '添加参考'}
             </button>
           </div>
         </div>
         <aside className="relic-gallery-sidebar">
-          <div ref={galleryTabsRef} className="relic-gallery-tabs" role="tablist" aria-label="文物详情面板">
+          <div ref={galleryTabsRef} className="relic-gallery-tabs" role="tablist" aria-label="样本详情面板">
             <span className="ui-nav-glass" aria-hidden="true" />
             <span ref={galleryTabsFallbackRef} className="ui-nav-drop" aria-hidden="true" hidden />
-            <button className="ui-nav-link" id="relic-culture-tab" type="button" role="tab" aria-selected={activePanel === 'culture'} aria-controls="relic-culture-panel" onClick={() => setActivePanel('culture')}>文化设计</button>
-            <button className="ui-nav-link" id="relic-images-tab" type="button" role="tab" aria-selected={activePanel === 'images'} aria-controls="relic-images-panel" onClick={() => setActivePanel('images')}>馆藏图片 <span>{loadState === 'loading' ? '…' : images.length}</span></button>
+            <button className="ui-nav-link" id="relic-culture-tab" type="button" role="tab" aria-selected={activePanel === 'culture'} aria-controls="relic-culture-panel" onClick={() => setActivePanel('culture')}>设计信息</button>
+            <button className="ui-nav-link" id="relic-images-tab" type="button" role="tab" aria-selected={activePanel === 'images'} aria-controls="relic-images-panel" onClick={() => setActivePanel('images')}>{imageCollectionLabel} <span>{loadState === 'loading' ? '…' : images.length}</span></button>
           </div>
           {activePanel === 'culture' ? <section className="relic-culture-panel" id="relic-culture-panel" role="tabpanel" aria-labelledby="relic-culture-tab">
-            <div className="relic-culture-section-heading"><strong>文化概览</strong><span>设计参考</span></div>
+            <div className="relic-culture-section-heading"><strong>设计概览</strong><span>设计参考</span></div>
             <p className="relic-culture-overview">{cultureProfile.overview}</p>
             <div className="relic-culture-tags" aria-label="文化标签">{cultureTags.map(tag => <span key={tag}>{tag}</span>)}</div>
-            <div className="relic-culture-section-heading relic-culture-ideas-heading"><strong>文创产品初步构想</strong><span>可继续编辑</span></div>
+            <div className="relic-culture-section-heading relic-culture-ideas-heading"><strong>创意方向</strong><span>可继续编辑</span></div>
             <div className="relic-culture-ideas">{cultureProfile.productIdeas.map(idea => <article key={idea.name}>
               <strong>{idea.name}</strong><p>{idea.direction}</p>
             </article>)}</div>
-            <p className="relic-culture-note">以上为基于馆藏类别与图像线索整理的创意方向，不代表馆藏考据或工艺复原。</p>
+            <p className="relic-culture-note">以上为基于样本属性与图像线索整理的创意方向，不代表历史考据或工艺复原。</p>
           </section> : <section className="relic-images-panel" id="relic-images-panel" role="tabpanel" aria-labelledby="relic-images-tab">
-            <div className="relic-gallery-list-heading"><strong>馆藏视图</strong><span aria-live="polite">{loadState === 'loading' ? '读取中' : `${images.length} 张`}</span></div>
-            {loadState === 'error' && <p className="relic-gallery-status">补充图片暂时无法读取，仍可使用本地馆藏主图。</p>}
-            {loadState === 'ready' && additionalImages.length === 0 && <p className="relic-gallery-status">该馆藏暂未提供其他视图。</p>}
-            <div className="relic-gallery-thumbnails" aria-label="馆藏图片列表">
+            <div className="relic-gallery-list-heading"><strong>{sample.sourceProvider === 'met' ? '馆藏视图' : '图片视图'}</strong><span aria-live="polite">{loadState === 'loading' ? '读取中' : `${images.length} 张`}</span></div>
+            {loadState === 'error' && <p className="relic-gallery-status">补充图片暂时无法读取，仍可使用当前主图。</p>}
+            {loadState === 'ready' && additionalImages.length === 0 && <p className="relic-gallery-status">暂无其他视图。</p>}
+            <div className="relic-gallery-thumbnails" aria-label="图片列表">
               {images.map((image, index) => <button key={image.id} type="button" className={`relic-gallery-thumb ${index === activeIndex ? 'active' : ''} ${references.includes(image.id) ? 'referenced' : ''}`} aria-label={`${image.name}${references.includes(image.id) ? '，已加入参考' : ''}`} aria-pressed={index === activeIndex} onClick={() => setActiveIndex(index)}>
                 <img src={image.src} alt="" loading={index === 0 ? 'eager' : 'lazy'}/>
                 <span>{index + 1}</span>
@@ -201,8 +208,8 @@ export default function RelicImageGallery({ sample, primarySrc, references, onTo
               </button>)}
             </div>
           </section>}
-          <a className="relic-gallery-record" href={sample.objectUrl} target="_blank" rel="noreferrer">查看馆藏档案 <Icon name="link" size={13}/></a>
-          {sample.credit && <p className="relic-gallery-credit">图片：{sample.credit} · {sample.license}</p>}
+          {sample.objectUrl && <a className="relic-gallery-record" href={sample.objectUrl} target="_blank" rel="noreferrer">查看来源记录 <Icon name="link" size={13}/></a>}
+          <p className="relic-gallery-credit">图片来源：{getSampleAttributionText(sample)}</p>
         </aside>
       </div>
     </section>

@@ -31,6 +31,35 @@ export interface SampleSpec {
 
 export const sampleSpecs = catalog as SampleSpec[];
 
+export function getSampleAttributionText(sample: Pick<SampleSpec, 'sourceProvider' | 'credit' | 'license'>): string {
+  if (sample.sourceProvider === 'synthetic') return '本地合成演示素材';
+
+  const provider = sample.sourceProvider === 'met'
+    ? 'The Met Open Access'
+    : sample.sourceProvider === 'wikimedia'
+      ? 'Wikimedia Commons'
+      : '';
+  const source = sample.credit?.trim() || provider;
+  if (!source) return sample.license ? `许可信息：${sample.license}` : '来源信息未提供';
+  return sample.license ? `${source} · ${sample.license}` : source;
+}
+
+export function getSampleReferenceTags(sample: Pick<SampleSpec, 'sourceProvider' | 'credit' | 'license' | 'category'>): string[] {
+  const tags = sample.sourceProvider === 'synthetic' ? ['示例参考', '合成示例'] : ['图片参考'];
+  const attribution = sample.sourceProvider === 'synthetic'
+    ? ''
+    : sample.credit?.trim() || (sample.sourceProvider === 'met'
+      ? 'The Met Open Access'
+      : sample.sourceProvider === 'wikimedia'
+        ? 'Wikimedia Commons'
+        : '');
+
+  if (attribution) tags.push(attribution);
+  if (sample.license) tags.push(sample.license);
+  if (sample.category) tags.push(sample.category);
+  return [...new Set(tags)];
+}
+
 export function pickRandomSamples(samples: readonly SampleSpec[], count: number, random = Math.random): SampleSpec[] {
   const shuffled = [...samples];
   for (let index = shuffled.length - 1; index > 0; index--) {

@@ -1,8 +1,10 @@
 # Yingjie Creator
 
+### Creative workbench starter framework for enterprise AIGC agents
+
 [简体中文](README.md)
 
-Yingjie Creator is a standalone AIGC workbench for brand designers, cultural-product teams, exhibit designers, and short-form video producers. Use it to organize design briefs and references, compare generated concepts, or turn a story into an editable shot plan. Developers can connect their own providers and integrate the workbench with existing enterprise systems.
+Yingjie Creator is a starter framework for enterprise AIGC agents and AI creative workbenches. It supports AI image generation, image editing, product visual design, AI storyboarding, shot-by-shot video workflows, and generative media production for brand design, cultural products, exhibits, and short-form video. Teams can organize design briefs and references, compare generated concepts, and turn a story into an editable shot plan. Developers can connect their own providers and integrate the workbench with existing enterprise systems.
 
 **Project scope:** This repository provides only the basic workbench framework for further development and enterprise integration. It is not a complete, ready-to-use enterprise product. Before production use, adapt and validate the models, access controls, data isolation, job orchestration, deployment, and operations for your specific business.
 
@@ -58,4 +60,4 @@ npm --prefix creator test
 npm --prefix creator run build
 ```
 
-Third-party npm dependencies and fonts keep their own licenses. See the dependency manifests and font directory. Bundled examples use synthetic assets. [Font licenses](creator/src/fonts)
+Third-party npm dependencies and fonts keep their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md). Bundled examples use synthetic assets. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)

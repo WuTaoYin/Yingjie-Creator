@@ -62,6 +62,9 @@ export default function RelicWall({ assets, references, onToggleReference, onAdd
   const galleryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const assetMap = useMemo(() => new Map(assets.map(asset => [asset.id, asset])), [assets]);
   const filteredSampleCount = sampleSpecs.filter(sample => filter === '全部' || sample.category === filter).length;
+  const wallSourceNote = sampleSpecs.every(sample => sample.sourceProvider === 'synthetic')
+    ? '本地合成示例素材'
+    : '图片来源与许可见各样本详情';
   const layout = useMemo(() => makeScatterLayout(visibleSamples, wallWidth, shuffle, null), [visibleSamples, wallWidth, shuffle]);
 
   useEffect(() => {
@@ -109,6 +112,11 @@ export default function RelicWall({ assets, references, onToggleReference, onAdd
   const loadCardImages = (sample: (typeof sampleSpecs)[number]) => {
     if (sample.extraImages !== undefined) {
       setAdditionalImagesById(current => ({ ...current, [sample.id]: sample.extraImages! }));
+      setImageLoadState(current => ({ ...current, [sample.id]: 'ready' }));
+      return;
+    }
+    if (sample.sourceProvider !== 'met') {
+      setAdditionalImagesById(current => ({ ...current, [sample.id]: [] }));
       setImageLoadState(current => ({ ...current, [sample.id]: 'ready' }));
       return;
     }
@@ -203,10 +211,10 @@ export default function RelicWall({ assets, references, onToggleReference, onAdd
 
   return <section className="relic-wall-section" aria-labelledby="relic-wall-title">
     <div className="section-heading relic-wall-heading">
-      <div><h2 id="relic-wall-title">文物墙</h2><p>从器物造型、釉色和纹样中选择创作参考，也可导入自己的素材。</p></div>
-      <div className="relic-wall-meta"><span>{visibleSamples.length} / {filteredSampleCount} 件馆藏图像</span><span>含 The Met CC0 与 Wikimedia Commons 授权图像</span><button className="icon-button" type="button" title="换一批馆藏照片" aria-label="换一批馆藏照片" onClick={reshuffle}><Icon name="refresh" size={15}/></button></div>
+      <div><h2 id="relic-wall-title">创作参考墙</h2><p>浏览内置示例素材，也可导入自己的参考图像。</p></div>
+      <div className="relic-wall-meta"><span>{visibleSamples.length} / {filteredSampleCount} 张图片</span><span>{wallSourceNote}</span><button className="icon-button" type="button" title="换一批参考素材" aria-label="换一批参考素材" onClick={reshuffle}><Icon name="refresh" size={15}/></button></div>
     </div>
-    <div className="relic-wall-filters" role="group" aria-label="按文物类别筛选">
+    <div className="relic-wall-filters" role="group" aria-label="按素材类别筛选">
       {filters.map(item => <button key={item} className={filter === item ? 'selected' : ''} aria-pressed={filter === item} onClick={() => changeFilter(item)}>{item}</button>)}
     </div>
     <div className="relic-wall-grid relic-scatter" ref={wallRef} style={{ height: `${layout.height}px` }} onPointerMove={updateWallParallax} onPointerDown={event => { if (event.pointerType === 'touch') updateWallParallax(event); }} onPointerUp={resetWallParallax} onPointerCancel={resetWallParallax} onPointerLeave={resetWallParallax}>
@@ -216,6 +224,7 @@ export default function RelicWall({ assets, references, onToggleReference, onAdd
         const isFlipped = flippedCards.has(sample.id);
         const additionalImages = additionalImagesById[sample.id] ?? [];
         const imageState = imageLoadState[sample.id];
+        const metRecord = sample.sourceProvider === 'met';
         const placement = layout.positions.get(sample.id);
         if (!placement) return null;
         const style = {
@@ -239,7 +248,7 @@ export default function RelicWall({ assets, references, onToggleReference, onAdd
                 </span>
                 <span className="relic-caption"><strong>{sample.name}</strong><span>{sample.date} · {sample.culture}</span><small>{sample.material}</small></span>
               </button>
-              <a className="relic-record-link" href={sample.objectUrl} target="_blank" rel="noreferrer" tabIndex={isFlipped ? -1 : 0}>查看馆藏档案 <Icon name="link" size={12}/></a>
+              {sample.objectUrl && <a className="relic-record-link" href={sample.objectUrl} target="_blank" rel="noreferrer" tabIndex={isFlipped ? -1 : 0}>查看来源记录 <Icon name="link" size={12}/></a>}
             </div>
             <div className="relic-card-face relic-card-back" aria-hidden={!isFlipped}>
               <span className="relic-card-back-category">{sample.category} · {sample.date}</span>
@@ -247,11 +256,11 @@ export default function RelicWall({ assets, references, onToggleReference, onAdd
               <strong>{sample.name}</strong>
               <span className="relic-card-back-material">{sample.material} · {sample.culture}</span>
               {sample.description && <p className="relic-card-description">{sample.description}</p>}
-              <div className="relic-card-extra-heading"><span>其他馆藏图片</span><small>{imageState === 'loading' ? '读取中' : imageState === 'ready' ? `${additionalImages.length} 张` : ''}</small></div>
+              <div className="relic-card-extra-heading"><span>{metRecord ? '其他馆藏图片' : '其他图片'}</span><small>{imageState === 'loading' ? '读取中' : imageState === 'ready' ? `${additionalImages.length} 张` : ''}</small></div>
               {imageState === 'loading' && <p className="relic-card-image-status" role="status">正在读取补充图片…</p>}
               {imageState === 'error' && <div className="relic-card-image-error"><span>补充图片暂时无法读取</span><button type="button" tabIndex={isFlipped ? 0 : -1} onClick={() => loadCardImages(sample)}>重试</button></div>}
-              {imageState === 'ready' && additionalImages.length === 0 && <p className="relic-card-image-status">该藏品暂无公开的补充图片。</p>}
-              {additionalImages.length > 0 && <div className="relic-card-back-images" role="group" aria-label={`${sample.name}的其他馆藏图片`}>
+              {imageState === 'ready' && additionalImages.length === 0 && <p className="relic-card-image-status">暂无其他视图。</p>}
+              {additionalImages.length > 0 && <div className="relic-card-back-images" role="group" aria-label={`${sample.name}的其他图片`}>
                 {additionalImages.map((src, imageIndex) => <button className="relic-card-back-image" key={src} style={{ '--relic-thumb-index': imageIndex } as CSSProperties} type="button" aria-label={`查看${sample.name}补充图片 ${imageIndex + 1}`} title="打开大图并加入创作参考" tabIndex={isFlipped ? 0 : -1} onClick={event => openGallery(sample, event.currentTarget, imageIndex + 1)}>
                   <img src={src} alt="" loading="lazy" decoding="async"/>
                   <span>{imageIndex + 1}</span>

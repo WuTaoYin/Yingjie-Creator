@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createSampleAssets, ensureWallSamples, pickRandomSamples, pickWallSamples, randomizeWallSamplePosition, sampleSpecs, updateSampleAssets } from './samples';
+import { createSampleAssets, ensureWallSamples, getSampleAttributionText, getSampleReferenceTags, pickRandomSamples, pickWallSamples, randomizeWallSamplePosition, sampleSpecs, updateSampleAssets } from './samples';
 import type { StudioState } from './types';
 
 describe('synthetic sample catalog', () => {
@@ -18,6 +18,14 @@ describe('synthetic sample catalog', () => {
     expect(new Set(random.map(item => item.id)).size).toBe(3);
     expect(completed).toContain(sampleSpecs[0]);
     expect(randomizeWallSamplePosition(completed, sampleSpecs[0].id, 2, () => 0)[0]).toBe(sampleSpecs[0]);
+  });
+  it('uses only verified source and license metadata for attribution', () => {
+    expect(getSampleAttributionText(sampleSpecs[0])).toBe('本地合成演示素材');
+    expect(getSampleReferenceTags(sampleSpecs[0])).toContain('合成示例');
+    expect(getSampleAttributionText({ sourceProvider: 'met' })).toBe('The Met Open Access');
+    expect(getSampleAttributionText({ sourceProvider: 'wikimedia', credit: 'Photographer', license: 'CC BY-SA 4.0' })).toBe('Photographer · CC BY-SA 4.0');
+    expect(getSampleAttributionText({})).toBe('来源信息未提供');
+    expect(getSampleReferenceTags({ sourceProvider: 'synthetic', category: '桌面用品' })).not.toContain('CC0');
   });
   it('preserves user assets, metadata and task history', () => {
     const sample = createSampleAssets()[0];
